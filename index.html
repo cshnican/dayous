@@ -43,7 +43,7 @@ button{font:700 16px Onest,sans-serif;min-height:46px;padding:0 20px;border-radi
 .moves div{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:20px}.moves ul{font-size:16px;margin-top:8px}.moves p{font-size:16px;margin-top:8px}
 #round{background:var(--lilac)}#round>.in>h3{margin-top:40px}#round>.in>h3+p{margin-top:8px}
 .ex{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin-top:18px}.ex .two{display:flex}.ex .two .card+.card{margin:20px 0 -20px -22px}.ex p{flex:1 1 280px}
-#over{background:var(--tomato)}#over .big{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;margin-top:26px}#over .big h3{margin-bottom:8px}#over .rule{font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:600;margin-top:18px;max-width:36em}
+#over{background:var(--tomato)}#over .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px 48px;margin-top:26px}#over .big h3{margin-bottom:8px}#over .rule{font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:600;margin-top:18px;max-width:36em}
 @media(max-width:640px){#over .big{grid-template-columns:1fr}}
 #jokers{background:var(--yellow)}
 #contrib{background:var(--ink);color:#fff}.tier{display:grid;grid-template-columns:64px 190px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-top:1px solid #ffffff38}.tier b{font:600 22px Unbounded,sans-serif;color:var(--yellow)}.tier strong{font-size:18px}.stack{display:flex;padding-left:10px}.stack i{width:26px;height:36px;border-radius:5px;background:#fff;border:2px solid var(--ink);margin-left:-10px}.stack i:nth-child(even){background:var(--violet);border-color:#fff}
@@ -97,7 +97,7 @@ footer{background:var(--violet);color:#fff;text-align:center;padding:26px 18px;f
 
 <section id="over" class="band"><div class="in"><h2>Overloaded: the anti-hoarding rule</h2>
 <p class="rule">While you hold more cards than you were dealt (7 with 1 deck, 10 with 2 or more), you can’t pass an attack or join another player’s attack.</p>
-<div class="big"><div><h3>You can still</h3><p>Attack on your own turn, add to that attack, defend, and use jokers.</p></div><div><h3>When it applies</h3><p>In games with 3 or more players. Anyone passing or joining can be asked, “Are you overloaded?”, and must answer honestly.</p></div></div>
+<div class="big"><div><h3>When it’s your attack</h3><p>Nothing changes. Attack as usual, and add more cards if the defender beats your first ones.</p></div><div><h3>When it’s someone else’s attack</h3><p>Stay out of it. If you’re the one being attacked, you can defend, use a joker or take the cards, but you can’t pass.</p></div><div><h3>When it applies</h3><p>In games with 3 or more players. Anyone passing or joining can be asked, “Are you overloaded?”, and must answer honestly.</p></div></div>
 <div class="rev"><svg aria-hidden="true"><use href="#r2"/></svg><p><b>Reviewer 2:</b> I hold 23 cards and declare no conflict of interest.</p></div>
 </div></section>
 

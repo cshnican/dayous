@@ -44,7 +44,8 @@ The defender has 3 options:
 
 ### Overloaded (3 or more players)
 - While you hold more cards than you were dealt (7 cards for 1 deck, 10 cards for 2+ decks), you cannot pass an attack or join another player's attack.
-- You can still attack on your own turn, add to that attack, defend, and use jokers.
+- When it is your attack, nothing changes: attack as usual, and add more cards if the defender beats your first ones.
+- When it is someone else's attack, you cannot join in. If you are the one being attacked, you can defend, use a joker, or take the cards, but you cannot pass.
 
 ### Responding to attacks
 - If the defender cannot handle all attacks, they take all table cards into their hand and lose their next turn as the attacker.
