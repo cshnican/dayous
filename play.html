@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Play Dayous</title>
+<meta name="description" content="Play Dayous, the card game forked from durak, against bots in your browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1d1533;--soft:#5b5470;--line:#cdc7e6;--field:#fff;--felt:#5f4fdb;--deep:#4636b4;--pom:#ff5a3c;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,Onest,sans-serif;font-weight:700;line-height:1.1;margin:0}h2{font-size:30px}p{margin:0;max-width:68ch}
+.band{padding:clamp(24px,4vw,52px) max(4vw,16px)}.in{max-width:1180px;margin:auto}
+button,select{font:600 16px Onest,system-ui,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:0 14px}button{cursor:pointer}button:disabled{opacity:.42;cursor:default}
+button.go{background:var(--pom);border-color:var(--pom);color:var(--ink)}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#table{background:radial-gradient(ellipse at 50% 45%,#6c5ce7,var(--felt) 45%,var(--deep));color:#fff;padding-block:18px 24px}
+.top{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.top h1{font-size:28px}.top a{color:#fff;font-weight:600;margin-right:auto;padding:10px 8px}
+#table button,#table select{background:#ffffff1c;color:#fff;border-color:#ffffff66}#table select option{color:#1d1533}#table button.go{background:var(--sun);color:var(--ink);border-color:var(--ink)}
+#seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0 8px}
+.seat{text-align:center;padding:8px 6px;border-radius:10px;border:2px solid transparent}.seat.act{border-color:var(--sun)}.seat.out{opacity:.5}
+.seat b{display:block}.seat small,.tag{font-size:13.5px}.fan{display:flex;justify-content:center;height:54px;margin:4px 0}.fan i{margin-left:-24px}.fan i:first-child{margin-left:0}
+.back{display:block;flex:none;width:36px;height:52px;border-radius:5px;border:2px solid #fff;background:var(--pom) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 1l2 4 5-0-3 3 3 3h-5l-2 4-2-4h-5l3-3-3-3h5z' fill='none' stroke='%23ffe0d8'/%3E%3C/svg%3E") center;box-shadow:0 1px 3px #0006}
+.minis{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:4px 0}.minis span{background:#fff;color:#1d1533;border-radius:3px;font:700 13px Onest,sans-serif;padding:0 3px}.minis .r{color:#d42a2a}
+.tag{display:inline-block;border-radius:5px;padding:0 7px;font-weight:700;margin:2px;background:#fff;color:#1d1533}.tag.d{background:var(--pom);color:var(--ink)}.tag.o{background:var(--sun);color:#3b2a00}
+#mid{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:center;min-height:190px;border-block:1px solid #ffffff40;padding:12px 0}
+#pile{position:relative;height:112px}#pile .back{position:absolute;width:62px;height:90px;left:4px;top:0}#pile .back+.back{left:8px;top:4px}#pile .card{position:absolute;left:48px;top:14px;transform:rotate(90deg);cursor:default}
+#info{font-size:14.5px;line-height:1.4}#info b{font-size:19px}
+#play{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.pair{position:relative;width:86px;height:128px}.pair .card{position:absolute}.pair .card+.card{left:22px;top:30px}
+.card{width:62px;height:90px;padding:4px 6px;border-radius:7px;border:1px solid #0003;background:#fff;color:#1d1533;font:700 21px/1.05 Onest,sans-serif;text-align:left;box-shadow:0 2px 4px #0005;display:block;flex:none}
+#table button.card{background:#fff;color:#1d1533;border-color:#0003;min-height:0;padding:4px 6px}#table .card.r{color:#d42a2a}.card u{display:block;text-decoration:none;font-size:32px;text-align:right;margin-top:8px}.card.t{box-shadow:0 0 0 2px var(--sun),0 2px 4px #0005}
+#table button.card.hit{outline:4px solid var(--sun)}#msg{font-size:19px;font-weight:600;text-align:center;margin:12px auto 8px;max-width:none;min-height:30px}
+#acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:46px}#hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:16px 0 4px;min-height:112px}
+#hand .card{transition:transform .12s}#hand .card.sel{transform:translateY(-12px);outline:3px solid var(--sun)}#hand .card:disabled{opacity:1;filter:brightness(.72)}#me{text-align:center}
+@media(max-width:560px){.top h1{font-size:24px}#seats{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.seat{padding:5px 2px}.fan .back{width:26px;height:38px}.fan{height:40px}.fan i{margin-left:-19px}#mid{grid-template-columns:112px minmax(0,1fr);gap:8px}#play{gap:6px}.pair{width:74px}.card{width:52px;height:78px;font-size:18px}.card u{font-size:27px}.pair .card+.card{left:18px}#pile .card{left:40px}}
+</style>
+<section id="table" class="band"><div class="in">
+<div class="top"><h1>Play Dayous</h1><a href="index.html">Read the rules</a>
+<select id="mode" aria-label="Mode"><option value="play">Play against bots</option><option value="watch">Watch bots play</option></select>
+<select id="speed" aria-label="Bot speed"><option value="1400">Slow</option><option value="750" selected>Normal</option><option value="120">Fast</option></select>
+<button id="pause">Pause</button><button id="undo">Undo</button><button id="show" aria-pressed="false">Show hands</button><button id="new" class="go">New game</button></div>
+<div id="seats"></div>
+<div id="mid"><div><div id="pile"></div><div id="info"></div></div><div id="play"></div></div>
+<p id="msg" aria-live="polite"></p><div id="acts"></div><div id="hand"></div><div id="me"></div>
+</div></section>
+<style>
+#setup .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:20px 0}#setup label{font-weight:600;display:grid;gap:5px}#setup select{width:100%}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}#styles{margin-top:16px!important}.note{color:var(--soft);font-size:15px}
+</style>
+<section id="setup" class="band"><div class="in"><h2>Change the table</h2>
+<div class="f">
+<label>Players<select id="n"></select></label>
+<label>Decks<select id="decks"></select></label>
+<label>Jokers per deck<select id="jokers"><option>0<option>1<option selected>2</select></label>
+<label>Overloaded limit<select id="limit"><option value="0">Off (old rule)<option value="1" selected>More than you were dealt<option value="1.5">More than 1.5× dealt</select></label>
+<label>Only jokers left<select id="burn"><option value="0">Attack with all of them (old rule)<option value="1" selected>Discard one per turn</select></label>
+<label>Session scoring<select id="score"><option value="0" selected>Off<option value="1">Midterm review</select></label>
+<label>Trump suit<select id="change"><option value="1">Changes halfway (standard)<option value="0">Stays the same all game</select></label>
+<label>Refill in the second half<select id="second"><option value="0">Same as before<option value="1">Smaller (4, or 6 with 2+ decks)</select></label></div>
+<p class="note">Overloaded players can't pass attacks or join someone else's attack. They can still attack on their own turn, add to that attack, defend and use jokers. The limit has no effect with two players.</p>
+<p class="note" style="margin-top:10px">With the midterm review, you score 1 point for each card above your starting hand size when the draw pile reaches halfway, and the dayous scores 10. The lowest total over several games wins.</p>
+<div class="pre"><button data-p="AH">One active, rest hoard</button><button data-p="HA">One hoarder, rest active</button><button data-p="AA">Everyone active</button><button data-p="HH">Everyone hoards</button><button data-p="PA">One Pramod, rest active</button><button data-p="AMHT">Mixed table</button></div>
+<div id="styles" class="f"></div>
+<p class="note"><b>Active</b> defends whenever possible and joins attacks. <b>Balanced</b> saves high trumps unless the round is big. <b>Hoarder</b> takes cards rather than spend trumps or anything from queen up. <b>Always takes</b> never defends before the endgame. <b>Pramod</b> plays like Active, but each round peeks at 1 to 3 random cards held by the player on one side, and plays around them. Every bot plays to get rid of cards once the draw pile is empty.</p>
+<p class="note" style="margin-top:10px">Choose Pramod for seat 1 and you get to peek too. Player and rule changes reach the table when you start a new game.</p>
+</div></section>
+<style>
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;min-height:32px}#log{max-height:320px;overflow:auto;padding-left:48px}li{margin:4px 0}
+</style>
+<section class="band"><div class="in">
+<details id="logbox" open><summary>Game log</summary><ol id="log" reversed></ol></details>
+<details><summary>Where the rules were unclear</summary><ul>
+<li>You may take cards even if you could beat them.</li><li>Other players join in turn, starting with the attacker, once every attack on the table has been beaten. Nobody can add cards after a take.</li>
+<li>A joker can only return an attack if the original attacker holds at least as many cards as are on the table.</li><li>A joker can beat any card only in the endgame, and only when the defender faces exactly as many attack cards as they held when they were attacked.</li>
+<li>If you choose the old joker rule, a joker-only attack must use all of your jokers. If it is answered with a joker, all those jokers are discarded, and the player who answered attacks next.</li><li>With “Discard one per turn”, a player holding only jokers can still be attacked, and can use the jokers to defend as usual.</li><li>After a take, the next attacker is the player after the defender.</li><li>Refills start with the attacker and end with the defender.</li><li>The second trump suit is random, and could be the same suit again.</li></ul></details>
+<p class="note">The bots follow simple habits and don’t count cards.</p></div></section>
+<script id="engine">
+const JK=99,rk=c=>{const x=c%54;return x>51?JK:2+(x>>2)},su=c=>{const x=c%54;return x>51?-1:x&3};
+const rnd=S=>{let t=S.seed=(S.seed+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+const beats=(S,x,y)=>rk(x)!==JK&&rk(y)!==JK&&((su(x)===su(y)&&rk(x)>rk(y))||(su(x)===S.trump&&su(y)!==S.trump));
+const val=(S,c)=>rk(c)===JK?99:rk(c)+(su(c)===S.trump?20:0);
+const nxt=(S,i)=>{let j=i;do j=(j+S.dir+S.n)%S.n;while(j!==i&&!S.h[j].length);return j};
+const say=(S,t)=>{if(S.log)S.log.push(t)};
+const over=(S,i)=>S.limit>0&&S.h[i].length>S.limit;
+function newGame(c){
+ const S={n:c.n,seed:c.seed|0,styles:c.styles,h:[],deck:[],dir:1,disc:0,round:0,loser:null,done:false,deckEnd:null,chg:false,log:c.log?[]:null,names:c.names};
+ const H=c.decks>1?10:7;S.H=H;S.fill=H;S.burn=!!c.burn;S.score=!!c.score;S.sess=c.sess||null;S.games=c.games||0;S.mid=null;S.limit=c.limit&&c.n>2?Math.floor(H*c.limit):0;S.keep=c.change===0;S.second=c.second?(c.decks>1?6:4):0;
+ const D=S.deck;for(let d=0;d<c.decks;d++)for(let i=0;i<52+c.jokers;i++)D.push(d*54+i);
+ for(let i=D.length-1;i>0;i--){const j=Math.floor(rnd(S)*(i+1));[D[i],D[j]]=[D[j],D[i]]}
+ for(let p=0;p<c.n;p++)S.h.push(D.splice(-H));
+ S.half=D.length>>1;let k=S.half-1;while(k>0&&rk(D[k])===JK)k--;
+ if(k>=0&&rk(D[k])!==JK){[D[k],D[S.half-1]]=[D[S.half-1],D[k]];S.flip=D[S.half-1];S.trump=su(S.flip)}else{S.flip=null;S.trump=Math.floor(rnd(S)*4)}
+ const low=S.h.map(h=>h.filter(x=>su(x)===S.trump).map(rk).sort((a,b)=>a-b));let a=0;
+ const cmp=(x,y)=>{for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]??50)-(y[i]??50);if(d)return d}return 0};
+ for(let i=1;i<c.n;i++)if(cmp(low[i],low[a])<0)a=i;
+ if(rnd(S)<.5)S.dir=-1;start(S,a);return S}
+function start(S,a){
+ if(!S.h[a].length)a=nxt(S,a);S.round++;S.opener=a;S.def=nxt(S,a);S.size=S.h[S.def].length;S.att=[];S.q=[];S.hit=false;S.jk=false;S.phase='attack';S.actor=a;S.peek=null;
+ for(let i=0;i<S.n;i++)if(S.styles[i]==='P'&&S.h[i].length)peekAt(S,i)}
+// Pramod: each round, sees 1 to 3 random cards held by one random neighbour
+function peekAt(S,i){const go=d=>{let j=i;do j=(j+d+S.n)%S.n;while(j!==i&&!S.h[j].length);return j},w=go(rnd(S)<.5?1:-1);if(w===i)return;
+ const pool=[...S.h[w]],k=Math.min(pool.length,1+Math.floor(rnd(S)*3)),cards=[];while(cards.length<k)cards.push(pool.splice(Math.floor(rnd(S)*pool.length),1)[0]);
+ (S.peek??={})[i]={w,cards};if(S.log)say(S,S.names[i]+' peeked at '+k+' card'+(k>1?'s':'')+' in '+(S.names[w]==='You'?'your':S.names[w]+'’s')+' hand')}
+const seen=(S,i,w)=>{const p=S.peek?.[i];return p&&p.w===w?p.cards.filter(c=>S.h[w].includes(c)):[]};
+const onlyJk=(S,p)=>S.h[p].every(c=>rk(c)===JK);
+const pts=(S,i)=>(S.sess?.[i]||0)+(S.mid?.[i]||0)+(S.done&&S.loser===i?10:0);
+const open=S=>S.att.filter(x=>x.d===null);
+const ranks=S=>{const r=new Set;for(const x of S.att){r.add(rk(x.c));if(x.d!==null)r.add(rk(x.d))}r.delete(JK);return r};
+const joinable=(S,i)=>{if(i===S.def||S.att.length>=S.size||!S.h[S.def].length||(i!==S.opener&&over(S,i)))return[];const r=ranks(S);return S.h[i].filter(c=>r.has(rk(c)))};
+const fresh=S=>S.phase==='respond'&&!S.hit&&S.att.every(x=>rk(x.c)===rk(S.att[0].c));
+const passable=S=>{if(!fresh(S)||S.jk||over(S,S.def))return[];const t=nxt(S,S.def);if(t===S.def||S.h[t].length<=S.att.length)return[];return S.h[S.def].filter(c=>rk(c)===rk(S.att[0].c))};
+const canJoker=S=>fresh(S)&&S.h[S.def].some(c=>rk(c)===JK)&&(S.jk||S.h[S.opener].length>=S.att.length);
+const wild=S=>!S.deck.length&&!S.jk&&S.att.length===S.size;
+const canBeat=(S,c,a)=>!S.jk&&(rk(c)===JK?wild(S):beats(S,c,a));
+const drop=(S,p,cs)=>{for(const c of cs){const i=S.h[p].indexOf(c);if(i<0)throw Error('card not in hand');S.h[p].splice(i,1)}};
+function legal(S,m){const p=S.actor,H=S.h[p],cs=m.cards||[];
+ if(S.done||!cs.every(c=>H.includes(c)))return false;
+ if(S.phase==='attack'&&S.burn&&onlyJk(S,p))return m.t==='burn';
+ if(S.phase==='attack')return m.t==='attack'&&cs.length>0&&cs.every(c=>rk(c)===rk(cs[0]))&&(rk(cs[0])===JK?H.every(c=>rk(c)===JK)&&cs.length===H.length:cs.length<=S.size);
+ if(S.phase==='respond'){
+  if(m.t==='take')return true;if(m.t==='joker')return canJoker(S);
+  if(m.t==='pass'){const o=passable(S);return cs.length>0&&cs.every(c=>o.includes(c))&&S.att.length+cs.length<=S.h[nxt(S,p)].length}
+  if(m.t==='beat'){const a=S.att[m.i];return !!a&&a.d===null&&cs.length===1&&canBeat(S,cs[0],a.c)}return false}
+ if(m.t==='done')return true;const o=joinable(S,p);return m.t==='join'&&cs.length>0&&cs.every(c=>o.includes(c))&&S.att.length+cs.length<=S.size}
+function ask(S){while(S.q.length&&!joinable(S,S.q[0]).length)S.q.shift();if(S.q.length){S.phase='join';S.actor=S.q[0]}else finish(S,true)}
+function poll(S){S.q=[];for(let k=0;k<S.n;k++){const i=(S.opener+S.dir*k+S.n*k)%S.n;if(i!==S.def&&S.h[i].length)S.q.push(i)}ask(S)}
+function finish(S,won){const d=S.def,cs=S.att.flatMap(x=>x.d===null?[x.c]:[x.c,x.d]),nm=S.names;let a;
+ S.last={won,count:cs.length,who:d};
+ if(won){S.disc+=cs.length;if(S.log)say(S,nm[d]+' beat everything: '+cs.length+' cards discarded ('+journal(cs.length)+')')}
+ else{S.h[d].push(...cs);if(S.log)say(S,nm[d]+' took '+cs.length+' card'+(cs.length>1?'s':''))}
+ S.att=[];const had=S.deck.length;
+ for(let k=0;k<=S.n;k++){const i=k===S.n?d:(S.opener+S.dir*k+S.n*k)%S.n;if(i===d&&k<S.n)continue;while(S.deck.length&&S.h[i].length<S.fill)S.h[i].push(S.deck.pop())}
+ if(!S.mid&&S.deck.length<=S.half)S.mid=S.h.map(x=>Math.max(0,x.length-S.H));
+ if(!S.chg&&S.deck.length<=S.half&&S.deck.length){S.chg=true;S.flip=null;if(!S.keep){S.trump=Math.floor(rnd(S)*4);say(S,'The trump changed to '+['spades','hearts','diamonds','clubs'][S.trump])}if(S.second){S.fill=S.second;say(S,'Second half: hands now refill to '+S.fill)}}
+ if(had&&!S.deck.length){say(S,'The draw pile is empty: endgame')}
+ if(!S.deck.length&&!S.deckEnd)S.deckEnd=S.h.map(x=>x.length);
+ wrap(S,won?d:nxt(S,d))}
+function wrap(S,a){const liv=[];S.h.forEach((x,i)=>{if(x.length)liv.push(i)});
+ if((!S.deck.length&&liv.length<2)||S.round>600){S.done=true;S.stall=liv.length>1;S.loser=liv.length===1?liv[0]:null;S.phase='over';say(S,S.stall?'Stopped after 600 rounds without a finish':S.loser===null?'Nobody is left with cards: no dayous':S.names?.[S.loser]+' is the dayous');return}
+ start(S,a)}
+function apply(S,m){const p=S.actor,cs=m.cards||[],N=S.names,lab=S.log?cs.map(name).join(' '):'';
+ if(!legal(S,m))throw Error('illegal '+JSON.stringify(m));
+ if(m.t==='attack'){drop(S,p,cs);S.jk=rk(cs[0])===JK;for(const c of cs)S.att.push({c,by:p,d:null});S.phase='respond';S.actor=S.def;if(S.log)say(S,N[p]+' attacked '+N[S.def]+' with '+lab)}
+ else if(m.t==='burn'){drop(S,p,[S.h[p][0]]);S.disc++;if(S.log)say(S,N[p]+' discarded a joker instead of attacking');while(S.deck.length&&S.h[p].length<S.fill)S.h[p].push(S.deck.pop());if(!S.deck.length&&!S.deckEnd)S.deckEnd=S.h.map(x=>x.length);wrap(S,nxt(S,p))}
+ else if(m.t==='pass'){drop(S,p,cs);for(const c of cs)S.att.push({c,by:p,d:null});S.def=nxt(S,p);S.size=S.h[S.def].length;S.actor=S.def;if(S.log)say(S,N[p]+' passed to '+N[S.def]+' with '+lab)}
+ else if(m.t==='joker'){drop(S,p,[S.h[p].find(c=>rk(c)===JK)]);S.disc++;S.dir=-S.dir;
+  if(S.jk){S.disc+=S.att.length;S.att=[];if(S.log)say(S,N[p]+' answered with a joker');for(let i=0;i<S.n;i++)while(S.deck.length&&S.h[i].length<S.fill)S.h[i].push(S.deck.pop());wrap(S,p)}
+  else{const o=S.opener;S.opener=p;S.def=o;S.size=S.h[o].length;S.actor=o;if(S.log)say(S,N[p]+' used a joker to return the attack to '+N[o])}}
+ else if(m.t==='beat'){drop(S,p,cs);S.att[m.i].d=cs[0];S.hit=true;if(S.log)say(S,N[p]+' beat '+name(S.att[m.i].c)+' with '+lab);if(!open(S).length)poll(S)}
+ else if(m.t==='take')finish(S,false);
+ else if(m.t==='join'){drop(S,p,cs);for(const c of cs)S.att.push({c,by:p,d:null});S.phase='respond';S.actor=S.def;if(S.log)say(S,N[p]+' joined with '+lab)}
+ else if(m.t==='done'){S.q.shift();ask(S)}
+ return S}
+const name=c=>rk(c)===JK?'joker':({11:'J',12:'Q',13:'K',14:'A'}[rk(c)]||rk(c))+'♠♥♦♣'[su(c)];
+const journal=k=>k>=16?'Kavli Prize':k>=12?'Nature':k>=10?'Science':k>=8?'PNAS':k>=6?'Cognition':k>=4?'PLoS ONE':'Journal of Vision';
+function plan(S){const hand=[...S.h[S.def]].sort((a,b)=>val(S,a)-val(S,b)),out=[];
+ for(const x of open(S).sort((a,b)=>val(S,b.c)-val(S,a.c))){const k=hand.findIndex(c=>canBeat(S,c,x.c));if(k<0)return null;out.push({t:'beat',i:S.att.indexOf(x),cards:[hand[k]]});hand.splice(k,1)}return out}
+function bot(S,st){const p=S.actor,H=S.h[p],end=!S.deck.length,hoard=!end&&(st==='H'||st==='T'),by=(a,b)=>val(S,a)-val(S,b);
+ if(S.phase==='attack'){const nj=H.filter(c=>rk(c)!==JK).sort(by);if(!nj.length)return S.burn?{t:'burn'}:{t:'attack',cards:[...H]};
+  const sp=st==='P'?seen(S,p,S.def):[];
+  if(sp.length){const low=nj.filter(c=>su(c)!==S.trump&&rk(c)<=rk(nj[0])+4),cost=k=>{const g=low.filter(c=>rk(c)===k);return k+3*sp.filter(x=>rk(x)===k||g.some(c=>beats(S,x,c))).length};
+   const k=[...new Set(low.map(rk))].sort((a,b)=>cost(a)-cost(b)||a-b)[0];if(k)return{t:'attack',cards:low.filter(c=>rk(c)===k).slice(0,S.size)}}
+  const g=hoard?[nj[0]]:nj.filter(c=>c===nj[0]||(rk(c)===rk(nj[0])&&su(c)!==S.trump));return{t:'attack',cards:g.slice(0,S.size)}}
+ if(S.phase==='respond'){
+  const o=passable(S).filter(c=>su(c)!==S.trump);if(o.length)return{t:'pass',cards:[o[0]]};
+  const pl=plan(S);let ok=!!pl;
+  if(ok&&!end){const spent=pl.map(m=>m.cards[0]);
+   if(st==='T')ok=false;else if(st==='H')ok=spent.every(c=>su(c)!==S.trump&&rk(c)<12);
+   else if(st==='M')ok=S.att.length>2||spent.every(c=>su(c)!==S.trump||rk(c)<11)}
+  if(ok&&st==='P'&&S.peek?.[p]&&S.peek[p].w!==p){const rs=seen(S,p,S.peek[p].w).map(rk),m=pl[0],c=m.cards[0],rest=pl.slice(1).map(x=>x.cards[0]);
+   if(rs.includes(rk(c))){const alt=H.find(x=>!rest.includes(x)&&!rs.includes(rk(x))&&rk(x)!==JK&&canBeat(S,x,S.att[m.i].c)&&val(S,x)<=val(S,c)+3);if(alt!==undefined)return{t:'beat',i:m.i,cards:[alt]}}}
+  if(ok)return pl[0];
+  if(!hoard&&canJoker(S)&&(!pl||S.jk))return{t:'joker'};return{t:'take'}}
+ const sp=st==='P'?seen(S,p,S.def):[],top=end?14:st==='A'||st==='P'?10:st==='M'?8:0,j=joinable(S,p).filter(c=>su(c)!==S.trump&&(rk(c)<=top||(sp.length>0&&rk(c)<=12&&!sp.some(x=>beats(S,x,c))))).sort(by);
+ return j.length?{t:'join',cards:[j[0]]}:{t:'done'}}
+function auto(c){const S=newGame(c);while(!S.done)apply(S,bot(S,S.styles[S.actor]));return S}
+</script>
+<script>
+{const $=i=>document.getElementById(i),NM=['You','Ana','Boris','Cyrus','Dara','Elif','Farah','Goran'],ST={A:'Active',M:'Balanced',H:'Hoarder',T:'Always takes',P:'Pramod'},reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let S,G={},styles=['A','H','H','H','H','H','H','H'],sel=[],hist=[],timer=0,paused=false,show=false,flash='';
+$('n').innerHTML=[2,3,4,5,6,7,8].map(i=>`<option${i===4?' selected':''}>${i}`).join('');
+$('decks').innerHTML=[1,2,3].map(i=>`<option${i===2?' selected':''}>${i}`).join('');
+const ids=['n','decks','jokers','limit','second','mode','speed','change','burn','score'];
+const cfg=()=>({n:+$('n').value,decks:+$('decks').value,jokers:+$('jokers').value,limit:+$('limit').value,second:+$('second').value,change:+$('change').value,burn:+$('burn').value,score:+$('score').value,styles:styles.slice(0,+$('n').value)});
+const save=()=>{try{localStorage.setItem('dayous-play',JSON.stringify({f:ids.map(i=>$(i).value),styles}))}catch{}};
+const human=()=>G.mode==='play';
+const nm=i=>i===0&&!human()?'Seat 1':NM[i];
+const face=(c,x='',tag='span',at='')=>{const j=rk(c)===JK,r=su(c)===1||su(c)===2;return `<${tag} class="card ${r?'r':''} ${!j&&S&&su(c)===S.trump?'t':''} ${x}" ${at}>${j?'Jkr<u>★</u>':name(c).slice(0,-1)+`<u>${name(c).slice(-1)}</u>`}</${tag}>`};
+const word=c=>rk(c)===JK?'Joker':`${{11:'Jack',12:'Queen',13:'King',14:'Ace'}[rk(c)]||rk(c)} of ${['spades','hearts','diamonds','clubs'][su(c)]}`;
+function fresh_(){clearTimeout(timer);const o=S,om=G.mode;G={mode:$('mode').value};const c=cfg(),go=c.score&&o?.score&&o.n===c.n&&om===G.mode;S=newGame({...c,sess:go?o.h.map((_,i)=>o.done?pts(o,i):o.sess?.[i]||0):null,games:go?o.games+(o.done?1:0):0,seed:Math.random()*2**31,log:true,names:NM.slice(0,c.n).map((_,i)=>nm(i))});sel=[];hist=[];paused=false;flash='';draw();tick()}
+function tick(){clearTimeout(timer);if(S.done||paused)return;
+ if(S.actor===0&&human())return;
+ timer=setTimeout(()=>{step(bot(S,S.styles[S.actor]))},+$('speed').value)}
+function step(m){const r=S.round;S.last=null;apply(S,m);if(S.last)flash=S.last.won?`${nm(S.last.who)} moved the field forward: ${S.last.count} cards, ${journal(S.last.count)}.`:`${nm(S.last.who)} took ${S.last.count} card${S.last.count>1?'s':''}.`;else if(S.round===r&&S.phase!=='attack')flash='';sel=[];draw();tick()}
+function mine(m){if(!legal(S,m))return;hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();step(m)}
+const moveFor=()=>{if(S.phase==='attack')return{t:'attack',cards:sel};if(S.phase==='join')return{t:'join',cards:sel};return null};
+const targets=()=>sel.length===1&&S.phase==='respond'?S.att.map((a,i)=>legal(S,{t:'beat',i,cards:sel})?i:-1).filter(i=>i>=0):[];
+function usable(c){if(S.phase==='attack')return S.burn&&onlyJk(S,0)?false:S.h[0].every(x=>rk(x)===JK)||rk(c)!==JK;if(S.phase==='join')return joinable(S,0).includes(c);return passable(S).includes(c)||open(S).some(a=>canBeat(S,c,a.c))||(rk(c)===JK&&canJoker(S))}
+function draw(){const my=human()&&S.actor===0&&!S.done,end=!S.deck.length;
+ const tags=i=>(!S.done&&i===S.opener?'<span class="tag">Attacker</span>':'')+(!S.done&&i===S.def?'<span class="tag d">Defender</span>':'')+(over(S,i)?'<span class="tag o">Overloaded</span>':'');
+ const count=i=>S.h[i].length?`${S.h[i].length} card${S.h[i].length>1?'s':''}`:end?'Out':'0 cards';
+ const sort=h=>[...h].sort((a,b)=>(val(S,a)>19)-(val(S,b)>19)||su(a)-su(b)||rk(a)-rk(b));
+ $('seats').innerHTML=S.h.map((h,i)=>i?`<div class="seat ${!S.done&&S.actor===i?'act':''} ${!h.length&&end?'out':''}"><b>${nm(i)}</b><small>${ST[S.styles[i]]}, ${count(i)}${S.score?`, ${pts(S,i)} pts`:''}</small>${human()&&!S.done&&seen(S,0,i).length?`<div class="minis" aria-label="Cards you peeked at">${seen(S,0,i).map(c=>`<span class="${su(c)===1||su(c)===2?'r':''}">${rk(c)===JK?'Jkr':name(c)}</span>`).join('')}</div><span class="tag o">You peeked</span>`:''}${show||S.done?`<div class="minis">${sort(h).map(c=>`<span class="${su(c)===1||su(c)===2?'r':''}">${rk(c)===JK?'Jkr':name(c)}</span>`).join('')}</div>`:`<div class="fan">${'<i class="back"></i>'.repeat(Math.min(h.length,8))}</div>`}${tags(i)}</div>`:'').join('');
+ $('pile').innerHTML=(S.flip!==null&&S.deck.length>=S.half?face(S.flip):'')+(S.deck.length?'<i class="back"></i>'+(S.deck.length>1?'<i class="back"></i>':''):'');
+ $('info').innerHTML=`<b>${'♠♥♦♣'[S.trump]} ${['Spades','Hearts','Diamonds','Clubs'][S.trump]}</b><br>${S.deck.length?S.deck.length+' to draw':'Endgame'}, ${S.disc} out<br>${S.dir>0?'Play runs →':'← Play runs'}`;
+ const tg=my?targets():[];
+ $('play').innerHTML=S.att.map((a,i)=>`<div class="pair">${tg.includes(i)?face(a.c,'hit','button',`data-i="${i}" aria-label="Beat ${word(a.c)}"`):face(a.c)}${a.d!==null?face(a.d):''}</div>`).join('');
+ let msg=flash,A='';const B=(t,l,on,go)=>`<button data-t="${t}" ${on?'':'disabled'} class="${go?'go':''}">${l}</button>`;
+ if(S.done)msg=S.stall?'Stopped after 600 rounds: nobody is getting rid of cards.':S.loser===null?'Nobody is left with cards, so there is no dayous.':S.loser===0&&human()?'You are the dayous.':`${nm(S.loser)} is the dayous.`;
+ else if(my){const a=S.phase;
+  if(a==='attack'&&S.burn&&onlyJk(S,0)){msg='You only have jokers left. Discard one, and your turn ends.';A=B('burn','Discard a joker',1,1)}
+  else if(a==='attack'){msg=(flash?flash+' ':'')+`Your attack on ${nm(S.def)}: pick one or more cards of the same rank.`;A=B('go','Attack',legal(S,moveFor()),1)}
+  else if(a==='join'){msg=`You can add to the attack on ${nm(S.def)}.`;A=B('go','Add cards',legal(S,moveFor()),1)+B('done','No further questions',1)}
+  else{msg=S.jk?'Jokers! Take them, or answer with a joker.':'You are under attack: beat every card, or take them all.';
+   A=B('beat','Beat',tg.length,1);if(passable(S).length)A+=B('pass',`Pass to ${nm(nxt(S,0))}`,legal(S,{t:'pass',cards:sel}));if(canJoker(S))A+=B('joker','Return with a joker',1);A+=B('take',`Take ${S.att.reduce((k,x)=>k+1+(x.d!==null),0)}`,1)}}
+ else if(!msg)msg=paused?'Paused.':`${nm(S.actor)} ${S.phase==='respond'?'is defending':S.phase==='join'?'may add cards':'is attacking'}…`;
+ $('msg').textContent=msg;$('acts').innerHTML=A;
+ $('hand').innerHTML=sort(S.h[0]).map(c=>face(c,sel.includes(c)?'sel':'','button',`data-c="${c}" aria-label="${word(c)}" aria-pressed="${sel.includes(c)}" ${human()?(my&&!usable(c)?'disabled':''):'tabindex="-1"'}`)).join('');
+ $('me').innerHTML=`<b>${human()?'Your hand':'Seat 1, '+ST[S.styles[0]]}, ${count(0)}${S.score?`, ${pts(S,0)} points`:''}</b> ${tags(0)}${S.score?`<br><small>Game ${S.games+1} of this session</small> <button data-t="reset" id="reset">Reset scores</button>`:''}`;
+ $('undo').disabled=!hist.length;$('pause').textContent=paused?'Resume':'Pause';$('pause').disabled=S.done;
+ $('log').innerHTML=S.log.slice(-120).reverse().map(t=>`<li>${t}</li>`).join('');$('log').start=S.log.length}
+$('hand').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||!human()||S.actor!==0||S.done)return;const c=+b.dataset.c;
+ if(sel.includes(c))sel=sel.filter(x=>x!==c);else if(S.phase==='attack'&&rk(c)===JK)sel=[...S.h[0]];else if(sel.length&&rk(sel[0])===rk(c))sel=[...sel,c];else sel=[c];draw();document.querySelector(`[data-c="${c}"]`)?.focus({preventScroll:true})};
+$('play').onclick=e=>{const b=e.target.closest('[data-i]');if(b)mine({t:'beat',i:+b.dataset.i,cards:sel})};
+$('acts').onclick=e=>{const t=e.target.dataset?.t;if(!t)return;
+ if(t==='go')mine(moveFor());else if(t==='beat'){const i=targets().sort((a,b)=>val(S,S.att[b].c)-val(S,S.att[a].c))[0];mine({t,i,cards:sel})}else if(t==='pass')mine({t,cards:sel});else mine({t})};
+$('me').onclick=e=>{if(e.target.id!=='reset')return;S.sess=S.h.map((_,i)=>-((S.mid?.[i]||0)+(S.done&&S.loser===i?10:0)));S.games=S.done?-1:0;hist=[];draw()};
+$('undo').onclick=()=>{if(!hist.length)return;clearTimeout(timer);S=JSON.parse(hist.pop());sel=[];flash='';draw();tick()};
+$('pause').onclick=()=>{paused=!paused;draw();tick()};
+$('show').onclick=()=>{show=!show;$('show').setAttribute('aria-pressed',show);$('show').textContent=show?'Hide hands':'Show hands';draw()};
+$('new').onclick=fresh_;$('mode').onchange=()=>{save();fresh_()};$('speed').onchange=()=>{save();tick()};
+function seats(){const n=+$('n').value;if(n===8&&$('decks').value==='1')$('decks').value='2';$('decks').options[0].disabled=n===8;
+ $('styles').innerHTML=styles.slice(0,n).map((s,i)=>`<label>${i?NM[i]:'Seat 1 (you, or a bot when watching)'}<select id="s${i}" data-s="${i}">${Object.keys(ST).map(k=>`<option value="${k}"${k===s?' selected':''}>${ST[k]}`).join('')}</select></label>`).join('')}
+const stale=save;
+$('styles').onchange=e=>{styles[+e.target.dataset.s]=e.target.value;stale()};
+for(const i of['n','decks','jokers','limit','second','change','burn','score'])$(i).onchange=()=>{seats();stale()};
+document.querySelector('.pre').onclick=e=>{const p=e.target.dataset?.p;if(!p)return;styles=NM.map((_,i)=>p.length>2?p[i%4]:p[i?1:0]);seats();stale()};
+function boot(d){try{const o=JSON.parse(localStorage.getItem('dayous-play'));if(o){ids.forEach((i,k)=>{const v=o.f[k];if([...$(i).options].some(x=>x.value===v))$(i).value=v});if(o.styles?.length===8&&o.styles.every(s=>ST[s]))styles=o.styles}}catch{}
+ seats();if(d?.S){S=d.S;G=d.G;hist=d.hist||[];paused=!!d.paused;draw();tick()}else fresh_()}
+boot();
+}
+</script></body></html>

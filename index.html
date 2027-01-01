@@ -34,6 +34,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}nav b{font:800 2
 button{font:700 16px Onest,sans-serif;min-height:46px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);background:var(--yellow);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}button.alt{background:#fff}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}button:disabled{opacity:.55;cursor:default}
 #who{transition:transform .25s}.fan g{transition:transform .25s}
 @media(max-width:780px){.split{grid-template-columns:1fr}.pitch{padding-bottom:0}}
+.cta{display:inline-block;margin-top:24px;padding:12px 22px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:700;text-decoration:none;box-shadow:0 4px 0 var(--ink)}
 /* reviewer */
 .rev{display:flex;gap:14px;align-items:flex-end;margin-top:38px}.rev svg{width:76px;height:76px;flex:none}.rev p{background:var(--ink);color:#fff;padding:14px 18px;border-radius:18px 18px 18px 0;font-size:16px;max-width:46ch}.rev b{color:var(--yellow)}
 /* sections */
@@ -57,10 +58,11 @@ footer{background:var(--violet);color:#fff;text-align:center;padding:26px 18px;f
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="r2" viewBox="0 0 100 100"><path d="M8 100V52C8 22 26 6 50 6s42 16 42 46v48z" fill="#ff5a3c" stroke="#1d1533" stroke-width="4"/><circle cx="34" cy="48" r="15" fill="#fff" stroke="#1d1533" stroke-width="4"/><circle cx="68" cy="48" r="15" fill="#fff" stroke="#1d1533" stroke-width="4"/><path d="M49 48h4" stroke="#1d1533" stroke-width="4"/><circle cx="38" cy="52" r="5" fill="#1d1533"/><circle cx="72" cy="52" r="5" fill="#1d1533"/><path d="M20 27l26 7M82 27l-26 7" stroke="#1d1533" stroke-width="6" stroke-linecap="round"/><path d="M38 81q12-9 25 0" fill="none" stroke="#1d1533" stroke-width="4" stroke-linecap="round"/></symbol></svg>
 
 <header id="hero" class="band"><div class="in">
-<nav aria-label="Sections"><b>Dayous</b><a href="#setup">Setup</a><a href="#round">A round</a><a href="#over">Overloaded</a><a href="#jokers">Jokers</a><a href="#end">Endgame</a><a href="#words">Jargon</a></nav>
+<nav aria-label="Main"><b>Dayous</b><a href="play.html">Play</a><a href="#setup">Setup</a><a href="#round">A round</a><a href="#over">Overloaded</a><a href="#jokers">Jokers</a><a href="#end">Endgame</a><a href="#words">Jargon</a></nav>
 <div class="split">
 <div class="pitch"><h1>Don’t be the last one holding cards</h1>
 <p class="lead">Dayous is a card game forked from the Russian game <span lang="ru">дурак</span>. Everyone else gets rid of their cards and goes free. Whoever is left is the <em>dayous</em>, a Farsi word that is <a href="https://www.urbandictionary.com/define.php?term=dayous">not a compliment</a>.</p>
+<a class="cta" href="play.html">Play against bots</a>
 <div class="facts"><div><b>2–8</b>players</div><div><b>1 or more</b>decks of poker cards</div><div><b>5 min–1 hour</b>2 players, 1 deck to 5 players, 2 decks</div></div></div>
 <div id="stage"><p id="say" aria-live="polite">Ten cards. A perfectly normal amount.</p>
 <div class="btns"><button id="take">Take the cards</button><button id="play" class="alt">Play a card</button></div>
