@@ -42,12 +42,22 @@ The defender has 3 options:
 - Other players can join the attack by playing cards matching ranks already on the table. The total attacks cannot exceed the defender’s hand size.
     -  Example: if the person is attacked with a 5 of diamond and they respond with a 9 of diamond, then other players can put down 5 and 9 of any suit.
 
+### Overloaded (3 or more players)
+- While you hold more cards than you were dealt (7 cards for 1 deck, 10 cards for 2+ decks), you cannot pass an attack or join another player's attack.
+- You can still attack on your own turn, add to that attack, defend, and use jokers.
+
 ### Responding to attacks
 - If the defender cannot handle all attacks, they take all table cards into their hand and lose their next turn as the attacker.
+    - The defender may choose to take the cards even if they could have beaten them.
 - If the defender successfully defends, all table cards go to the discard pile, and the defender becomes the next attacker.
 
 ### Refill hands
 At the end of the round, each person needs to have at least 7 cards (10 cards for 2+ decks). If they don't have enough cards, they have to draw from the deck in order to have 7 cards (10 cards for 2+ decks).
+
+### Jokers
+- Jokers cannot be used to attack. If you have only jokers at the start of your turn, discard one and your turn ends. When your last joker is gone, you are out of the game.
+- While you hold only jokers, you can still be attacked, and you can use the jokers to defend as usual.
+- In the endgame, if the defender is attacked with the same number of cards as they have, they can use jokers to beat any card (even the Ace of trump).
 
 ## Change of the trump suit
 - When the flipped trump card reaches the top of the deck, a new trump suit is chosen randomly.
@@ -56,6 +66,11 @@ At the end of the round, each person needs to have at least 7 cards (10 cards fo
 ## Endgame
 - Once the deck is empty, players can no longer draw cards, and the **endgame** starts
 - The game ends when only one player still has cards, making them the *dayous*.
+
+## Optional: midterm review (for playing several games)
+- At the trump change, everyone scores 1 penalty point for each card above their starting hand size.
+- The dayous scores 10 points at the end of each game.
+- After the last game, the lowest total wins.
 
 
 ## Common terminology

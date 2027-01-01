@@ -1,175 +1,155 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dayous - A Modern Card Game</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
-            background: #f4f4f9;
-            color: #333;
-        }
-        header {
-            background: #6c5ce7;
-            color: #fff;
-            padding: 20px 0;
-            text-align: center;
-            font-size: 2em;
-        }
-        main {
-            padding: 20px;
-            max-width: 800px;
-            margin: 20px auto;
-            background: #fff;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        h1, h2, h3 {
-            color: #2d3436;
-        }
-        a {
-            color: #0984e3;
-            text-decoration: none;
-        }
-        a:hover {
-            text-decoration: underline;
-        }
-        ul {
-            margin: 10px 0;
-            padding: 0 20px;
-        }
-        .terminology {
-            margin-top: 20px;
-            padding: 15px;
-            background: #e8f5e9;
-            border-left: 4px solid #4CAF50;
-        }
-        .terminology h3 {
-            margin-top: 0;
-        }
-        .code {
-            font-family: "Courier New", Courier, monospace;
-            background: #dfe6e9;
-            padding: 2px 5px;
-            border-radius: 4px;
-        }
-        footer {
-            text-align: center;
-            margin: 20px 0;
-            font-size: 0.9em;
-            color: #636e72;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dayous - A Modern Card Game</title>
+<meta name="description" content="Rules for Dayous, a card game for 2 to 8 players forked from the Russian game durak. Don't be the last one holding cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1d1533;--violet:#6c5ce7;--tomato:#ff5a3c;--yellow:#ffd23f;--lilac:#e6e1ff;--red:#d42a2a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Onest,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,58px);font-weight:800}h2{font-size:clamp(27px,3.6vw,42px);font-weight:800}h3{font-size:19px;font-weight:600;line-height:1.25}
+p{margin:0;max-width:62ch}a{color:inherit;text-underline-offset:3px}ul{margin:0;padding-left:20px}li{margin:6px 0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.band{padding:clamp(44px,6vw,84px) max(5vw,18px)}.in{max-width:1160px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px 36px;margin-top:32px}
+.grid h3{margin-bottom:8px}.lead{font-size:20px;margin-top:16px}
+/* playing cards */
+.card{display:inline-flex;flex-direction:column;justify-content:space-between;width:58px;height:82px;padding:6px 8px;border-radius:9px;background:#fff;border:2px solid var(--ink);font:700 19px/1 Onest,sans-serif;flex:none}
+.card b{font-size:27px;align-self:flex-end;font-weight:400}.card.r{color:var(--red)}
+/* hero */
+#hero{background:var(--violet);color:#fff;padding-top:20px;padding-bottom:0;overflow:clip}#hero :focus-visible{outline-color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}nav b{font:800 22px Unbounded,sans-serif;margin-right:auto}nav a{padding:10px 0;text-decoration:none;font-weight:600}nav a:hover{text-decoration:underline}
+.split{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:end;margin-top:30px}
+.pitch{padding-bottom:clamp(30px,5vw,64px);align-self:center}.pitch .lead{max-width:46ch}
+.facts{display:flex;flex-wrap:wrap;gap:10px 30px;margin:26px 0 0}.facts div{font-size:15px}.facts b{display:block;font:600 21px/1.3 Unbounded,sans-serif}
+#stage{text-align:center}#stage svg{display:block;width:100%;height:auto;overflow:visible}#stage{position:relative}#say{font-weight:700;font-size:18px;margin:0 auto 12px;min-height:56px;max-width:36ch;display:grid;place-items:center}
+.btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+button{font:700 16px Onest,sans-serif;min-height:46px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);background:var(--yellow);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}button.alt{background:#fff}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}button:disabled{opacity:.55;cursor:default}
+#who{transition:transform .25s}.fan g{transition:transform .25s}
+@media(max-width:780px){.split{grid-template-columns:1fr}.pitch{padding-bottom:0}}
+/* reviewer */
+.rev{display:flex;gap:14px;align-items:flex-end;margin-top:38px}.rev svg{width:76px;height:76px;flex:none}.rev p{background:var(--ink);color:#fff;padding:14px 18px;border-radius:18px 18px 18px 0;font-size:16px;max-width:46ch}.rev b{color:var(--yellow)}
+/* sections */
+.strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.strip i{font-style:normal;font-weight:700}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:16px;margin-top:22px}
+.moves div{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:20px}.moves ul{font-size:16px;margin-top:8px}.moves p{font-size:16px;margin-top:8px}
+#round{background:var(--lilac)}#round>.in>h3{margin-top:40px}#round>.in>h3+p{margin-top:8px}
+.ex{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin-top:18px}.ex .two{display:flex}.ex .two .card+.card{margin:20px 0 -20px -22px}.ex p{flex:1 1 280px}
+#over{background:var(--tomato)}#over .big{display:grid;grid-template-columns:1fr 1fr;gap:28px 48px;margin-top:26px}#over .big h3{margin-bottom:8px}#over .rule{font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:600;margin-top:18px;max-width:36em}
+@media(max-width:640px){#over .big{grid-template-columns:1fr}}
+#jokers{background:var(--yellow)}
+#contrib{background:var(--ink);color:#fff}.tier{display:grid;grid-template-columns:64px 190px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-top:1px solid #ffffff38}.tier b{font:600 22px Unbounded,sans-serif;color:var(--yellow)}.tier strong{font-size:18px}.stack{display:flex;padding-left:10px}.stack i{width:26px;height:36px;border-radius:5px;background:#fff;border:2px solid var(--ink);margin-left:-10px}.stack i:nth-child(even){background:var(--violet);border-color:#fff}
+@media(max-width:560px){.tier{grid-template-columns:56px minmax(0,1fr)}.stack{grid-column:1/-1}}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 44px;margin:32px 0 0}dt{font-weight:700;font-size:18px}dd{margin:4px 0 0}
+.redact{background:var(--ink);color:#fff;padding:1px 9px;border-radius:3px;font-size:16px}
+footer{background:var(--violet);color:#fff;text-align:center;padding:26px 18px;font-size:15px}footer p{margin:auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
 </head>
 <body>
-    <header>Dayous - A Card Game Forked from дурак</header>
-    <main>
-        <section>
-            <h2>Etymology</h2>
-            <p>The word <em>dayous</em> comes from the Farsi word (<a href="https://www.urbandictionary.com/define.php?term=dayous">definition here</a>).</p>
-        </section>
-        <section>
-            <h2>Objective</h2>
-            <p>Dayous is a 2–8 player game using one or more decks of poker cards. A game lasts from 5 minutes (2 players, 1 deck) to an hour (5 players, 2 decks). The goal is simple: don’t be the last person holding cards. If you are, you’re the <em>dayous</em>.</p>
-        </section>
-        <section>
-            <h2>Key Rules</h2>
-            <ul>
-                <li>A (highest) -> 2 (lowest)</li>
-                <li>One suit is chosen as the trump suit for the first half of the game. A new trump suit is selected for the second half. Cards in the trump suit are always higher than cards not in the trump suit.
-                    <ul>
-                        <li>For example, if diamond is the trump suit, then the order is A <span class="code">♦</span> > K <span class="code">♦</span> > ... > 2 <span class="code">♦</span> > ... > A <span class="code">♠ ♣ ♥</span> > ... > 2 <span class="code">♠ ♣ ♥</span>.</li>
-                    </ul>
-                </li>
-            </ul>
-        </section>
-        <section>
-            <h2>Initial Setup</h2>
-            <h3>Dealing Cards</h3>
-            <ul>
-                <li>Each player gets 7 cards if using 1 deck or 10 cards if using 2 or more decks.</li>
-            </ul>
-            <h3>Drawing the First Trump Suit</h3>
-            <ul>
-                <li>Place the remaining cards face down and split evenly into 2 decks.</li>
-                <li>Flip the top card of one deck to determine the trump suit.</li>
-                <li>Place this deck under the other deck, with the flipped card sticking out face up.</li>
-            </ul>
-            <h3>Deciding the First Player</h3>
-            <ul>
-                <li>The player with the lowest card in the trump suit starts. If there’s a tie, the next lowest card decides.</li>
-                <li>The starting player also sets the play direction (clockwise or counterclockwise).</li>
-            </ul>
-        </section>
-        <section>
-            <h2>Gameplay</h2>
-            <h3>Attacking</h3>
-            <p>The attacker plays 1 or more cards of the same rank (number on the card) against the next player.</p>
-            <h3>Defending</h3>
-            <p>The defender has 3 options:</p>
-            <ul>
-                <li><strong>Pass</strong>: Put down one (or more) card of the same rank as the attacking card(s) to pass them to the next player.</li>
-                <li><strong>Defend</strong>: Play a higher card of the same suit or a trump card. Once defending starts, passing is no longer allowed.</li>
-                <li><strong>Use a joker</strong>: Pass the attack back to the original attacker and reverse the play direction.</li>
-            </ul>
-            <h3>Additional Attacks</h3>
-            <p>Other players can join the attack by playing cards matching ranks already on the table. However, they cannot attack the defender with more cards than the defender has.</p>
-            <h3>Responding to Attacks</h3>
-            <p>If the defender cannot handle all attacks, they take all table cards into their hand and lose their next turn as the attacker. If the defender successfully defends, all table cards go to the discard pile, and the defender becomes the next attacker.</p>
-            <h3>Refill Hands</h3>
-            <p>At the end of the round, each person needs to have at least 7 cards (10 cards for 2+ decks).</p>
-            <h3>Special rules regarding the jokers during the endgame</h3>
-            <ul>
-                <li>If the defender has jokers and is attacked with the same number of cards as the defender has, they can use jokers to defend the attack. In this case only, the jokers can beat any card (even the Ace of trump).</li>
-                <li>At the start of a round, if jokers are the only cards in the attacker's hand, they can use jokers to attack, and the defender has to either pick up the jokers or use another joker to reverse the play direction. In either case, the attacker is out of the game.</li>
-            </ul>
-        </section>
-        <section>
-            <h2>Change of the Trump Suit</h2>
-            <ul>
-                <li>When the flipped trump card reaches the top of the deck, a new trump suit is chosen randomly.</li>
-            </ul>
-        </section>
-        <section>
-            <h2>Endgame</h2>
-            <ul>
-                <li>Once the deck is empty, players can no longer draw cards, and the <strong>endgame</strong> starts.</li>
-                <li>The game ends when only one player still has cards, making them the <em>dayous</em>.</li>
-            </ul>
-        </section>
-        <div class="terminology">
-            <h3>Common Terminology</h3>
-            <ul>
-                <li><strong>No further questions:</strong> Indicates no additional attacks for the defender.</li>
-                <li><strong>Did somebody say [card rank]:</strong> A signal to attack with a specific card.</li>
-                <li><strong>Moving the field forward:</strong> Trying to respond to all attacks and move cards to the discard pile.</li>
-                <li><strong>Contribution:</strong> The number of cards sent to the discard pile after a successful defense.
-                    <ul>
-                        <li>2 cards: Journal of Vision</li>
-                        <li>4 cards: PLoS ONE</li>
-                        <li>6 cards: Cognition</li>
-                        <li>8 cards: PNAS</li>
-                        <li>10 cards: Science</li>
-                        <li>12+ cards: Nature</li>
-                        <li>16+ cards: Kavli Prize</li>
-                    </ul>
-                </li>
-                <li><strong>Publication fee:</strong> The number of high cards used for defending a round of attacks.</li>
-                <li><strong>&ltName 1 redacted&gt:</strong> Non-trump aces</li>
-                <li><strong>&ltName 1 and their title redacted&gt:</strong> Ace of trump</li>
-                <li><strong>&ltName 2 redacted&gt:</strong> Non-trump kings </li>
-                <li><strong>&ltName 2 and their title redacted&gt:</strong> King of trump </li>
-                <li><strong><em><a href="https://www.urbandictionary.com/define.php?term=jakesh">Jakesh</a></em>:</strong> jacks </li>
-                <li><strong>666:</strong> Whenever someone has to repond to three 6s, usually used in the form of singing (song: <a href="https://youtu.be/iCKCGkuT5c0?si=lZFUjWAXCVrUWPx7&t=57">666 by Kiki</a>) </li>
-            </ul>
-        </div>
-    </main>
-    <footer>
-        &copy; 2025 Dayous Card Game. All rights reserved.
-    </footer>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="r2" viewBox="0 0 100 100"><path d="M8 100V52C8 22 26 6 50 6s42 16 42 46v48z" fill="#ff5a3c" stroke="#1d1533" stroke-width="4"/><circle cx="34" cy="48" r="15" fill="#fff" stroke="#1d1533" stroke-width="4"/><circle cx="68" cy="48" r="15" fill="#fff" stroke="#1d1533" stroke-width="4"/><path d="M49 48h4" stroke="#1d1533" stroke-width="4"/><circle cx="38" cy="52" r="5" fill="#1d1533"/><circle cx="72" cy="52" r="5" fill="#1d1533"/><path d="M20 27l26 7M82 27l-26 7" stroke="#1d1533" stroke-width="6" stroke-linecap="round"/><path d="M38 81q12-9 25 0" fill="none" stroke="#1d1533" stroke-width="4" stroke-linecap="round"/></symbol></svg>
+
+<header id="hero" class="band"><div class="in">
+<nav aria-label="Sections"><b>Dayous</b><a href="#setup">Setup</a><a href="#round">A round</a><a href="#over">Overloaded</a><a href="#jokers">Jokers</a><a href="#end">Endgame</a><a href="#words">Jargon</a></nav>
+<div class="split">
+<div class="pitch"><h1>Don’t be the last one holding cards</h1>
+<p class="lead">Dayous is a card game forked from the Russian game <span lang="ru">дурак</span>. Everyone else gets rid of their cards and goes free. Whoever is left is the <em>dayous</em>, a Farsi word that is <a href="https://www.urbandictionary.com/define.php?term=dayous">not a compliment</a>.</p>
+<div class="facts"><div><b>2–8</b>players</div><div><b>1 or more</b>decks of poker cards</div><div><b>5 min–1 hour</b>2 players, 1 deck to 5 players, 2 decks</div></div></div>
+<div id="stage"><p id="say" aria-live="polite">Ten cards. A perfectly normal amount.</p>
+<div class="btns"><button id="take">Take the cards</button><button id="play" class="alt">Play a card</button></div>
+<svg viewBox="0 0 520 400" role="img" aria-label="A worried round character holding a fan of playing cards"><g id="who"><path d="M92 400V200C92 88 160 24 260 24s168 64 168 176v200z" fill="#ff5a3c" stroke="#1d1533" stroke-width="6"/><g id="face"></g></g><g id="fan" class="fan"></g><g fill="#ff5a3c" stroke="#1d1533" stroke-width="6"><ellipse cx="206" cy="388" rx="42" ry="28"/><ellipse cx="314" cy="388" rx="42" ry="28"/></g></svg></div>
+</div></div></header>
+
+<main>
+<section id="setup" class="band"><div class="in"><h2>Setup</h2>
+<div class="grid">
+<div><h3>Deal</h3><p>Each player gets 7 cards with 1 deck, or 10 cards with 2 or more decks.</p></div>
+<div><h3>Find the first trump suit</h3><p>Split the remaining cards evenly into 2 face-down piles. Flip the top card of one pile: its suit is trump. Put that pile under the other, with the flipped card sticking out face up.</p></div>
+<div><h3>Decide who starts</h3><p>The player with the lowest trump card starts. If there’s a tie, the next lowest card decides. The starting player also chooses the play direction, clockwise or counterclockwise.</p></div></div>
+<h3 style="margin-top:44px">What beats what</h3><p style="margin-top:8px">Ace is highest and 2 is lowest. Every trump beats every card that isn’t a trump. If diamonds are trump:</p>
+<div class="strip" role="img" aria-label="Ace of diamonds beats king of diamonds, down to 2 of diamonds, which beats the ace of any other suit, down to the 2 of any other suit"><span class="card r">A<b>♦</b></span><span class="card r">K<b>♦</b></span><i>…</i><span class="card r">2<b>♦</b></span><i>beats</i><span class="card">A<b>♠</b></span><span class="card">K<b>♣</b></span><i>…</i><span class="card r">2<b>♥</b></span></div>
+<div class="rev"><svg aria-hidden="true"><use href="#r2"/></svg><p><b>Reviewer 2:</b> A sample of 7 cards is rather small. I’d like to see more. No, in my hand.</p></div>
+</div></section>
+
+<section id="round" class="band"><div class="in"><h2>How a round works</h2>
+<h3>Attack</h3><p>The attacker plays 1 or more cards of the same rank against the next player.</p>
+<h3>Respond</h3><p>If you’re the one being attacked, you can:</p>
+<div class="moves">
+<div><h3>Pass it on</h3><p>Play 1 or more cards of the same rank to send the whole attack to the next player. You can’t pass if you have started defending, or if it would send the next player more cards than they hold.</p></div>
+<div><h3>Defend</h3><p>Beat each card with a higher card of the same suit, or with a trump. An attacking trump needs a higher trump.</p></div>
+<div><h3>Use a joker</h3><p>Send the attack back to the original attacker and reverse the play direction. The joker is then discarded. You can’t do this if there is more than 1 rank on the table.</p></div>
+<div><h3>Take the cards</h3><p>Pick up everything on the table, and lose your next turn as the attacker. You may do this even if you could have beaten them.</p></div></div>
+<h3>Pile on</h3><p>Other players can join the attack with cards matching any rank already on the table. The total number of attacking cards can’t be more than the defender has in hand.</p>
+<div class="ex"><div class="two"><span class="card r">5<b>♦</b></span><span class="card r">9<b>♦</b></span></div><p>A 5 was beaten by a 9, so anyone can now add 5s and 9s of any suit. The defender’s good move has become everyone’s opportunity.</p></div>
+<h3>Finish the round</h3>
+<div class="moves"><div><h3>Everything was beaten</h3><p>All table cards go to the discard pile, and the defender attacks next.</p></div><div><h3>Something wasn’t</h3><p>The defender takes all table cards and loses their next turn as the attacker.</p></div><div><h3>Refill</h3><p>Anyone with fewer than 7 cards (10 with 2 or more decks) draws back up to that number.</p></div></div>
+<div class="rev"><svg aria-hidden="true"><use href="#r2"/></svg><p><b>Reviewer 2:</b> The defence is convincing. I have four further questions, all of them 9s.</p></div>
+</div></section>
+
+<section id="over" class="band"><div class="in"><h2>Overloaded: the anti-hoarding rule</h2>
+<p class="rule">While you hold more cards than you were dealt (7 with 1 deck, 10 with 2 or more), you can’t pass an attack or join another player’s attack.</p>
+<div class="big"><div><h3>You can still</h3><p>Attack on your own turn, add to that attack, defend, and use jokers.</p></div><div><h3>When it applies</h3><p>In games with 3 or more players. Anyone passing or joining can be asked, “Are you overloaded?”, and must answer honestly.</p></div></div>
+<div class="rev"><svg aria-hidden="true"><use href="#r2"/></svg><p><b>Reviewer 2:</b> I hold 23 cards and declare no conflict of interest.</p></div>
+</div></section>
+
+<section id="jokers" class="band"><div class="in"><h2>Jokers are for defending</h2>
+<div class="grid">
+<div><h3>Jokers can’t attack</h3><p>If you have only jokers at the start of your turn, discard one and your turn ends. When your last joker is gone, you’re out of the game.</p></div>
+<div><h3>Until then, you’re still in</h3><p>You can be attacked while you hold only jokers, and you can use them to defend as usual.</p></div>
+<div><h3>The endgame exception</h3><p>In the endgame, if you’re attacked with exactly as many cards as you hold, your jokers can beat any card. Yes, even the ace of trump.</p></div></div></div></section>
+
+<section id="end" class="band"><div class="in"><h2>The second half</h2>
+<div class="grid">
+<div><h3>The trump changes</h3><p>When the flipped trump card reaches the top of the draw pile, wait until everyone has refilled, then pick a new trump suit at random. All those trumps you were saving may now be ordinary cards.</p></div>
+<div><h3>The endgame starts</h3><p>Once the draw pile is empty, nobody can draw any more. Get rid of your last card and you’re out, in the good way.</p></div>
+<div><h3>Someone is the dayous</h3><p>The game ends when only one player still has cards. Be gracious about it. You have a whole rematch to stop being gracious.</p></div></div>
+<h3 style="margin-top:44px">Playing several games? Add a midterm review</h3>
+<p style="margin-top:8px">This one is optional. At the trump change, everyone scores 1 penalty point for each card above their starting hand size. The dayous scores 10 at the end of each game. After the last game, the lowest total wins.</p>
+<div class="rev"><svg aria-hidden="true"><use href="#r2"/></svg><p><b>Reviewer 2:</b> My hand requires major revisions.</p></div>
+</div></section>
+
+<section id="contrib" class="band"><div class="in"><h2>Your contribution to the field</h2><p class="lead">A successful defence sends cards to the discard pile. The more cards, the better the venue.</p><div id="tiers" style="margin-top:28px"></div></div></section>
+
+<section id="words" class="band"><div class="in"><h2>Jargon you’ll hear at the table</h2>
+<dl>
+<div><dt>“No further questions”</dt><dd>I have no more attacks for this defender.</dd></div>
+<div><dt>“Did somebody say [card rank]?”</dt><dd>I’m about to attack with that rank. Nobody did say it.</dd></div>
+<div><dt>“Can I not attack?”</dt><dd>Either my hand is too good to waste, or I’d like you to think so.</dd></div>
+<div><dt>Moving the field forward</dt><dd>Trying to answer every attack and send the cards to the discard pile, so the same cards don’t come back round after round. Also known as being prosocial.</dd></div>
+<div><dt>Contribution</dt><dd>The number of cards sent to the discard pile after a successful defence.</dd></div>
+<div><dt>Publication fee</dt><dd>The number of high cards, such as face cards and trumps, spent on defending a round of attacks.</dd></div>
+<div><dt><span class="redact">Name 1 redacted</span></dt><dd>Non-trump aces.</dd></div>
+<div><dt><span class="redact">Name 1 and their title redacted</span></dt><dd>The ace of trump.</dd></div>
+<div><dt><span class="redact">Name 2 redacted</span></dt><dd>Non-trump kings.</dd></div>
+<div><dt><span class="redact">Name 2 and their title redacted</span></dt><dd>The king of trump.</dd></div>
+<div><dt><em><a href="https://www.urbandictionary.com/define.php?term=jakesh">Jakesh</a></em></dt><dd>Jacks.</dd></div>
+<div><dt>666</dt><dd>Someone has to respond to three 6s. Usually sung, to the tune of <a href="https://youtu.be/iCKCGkuT5c0?si=lZFUjWAXCVrUWPx7&amp;t=57">666 by Kiki</a>.</dd></div>
+</dl></div></section>
+</main>
+<footer><p>&copy; 2025 Dayous Card Game. All rights reserved.</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i);
+$('tiers').innerHTML=[['2','Journal of Vision',2],['4','PLoS ONE',4],['6','Cognition',6],['8','PNAS',8],['10','Science',10],['12+','Nature',12],['16+','Kavli Prize',16]].map(([n,j,k])=>`<div class="tier"><b>${n}</b><strong>${j}</strong><span class="stack" aria-hidden="true">${'<i></i>'.repeat(k)}</span></div>`).join('');
+const deck=['7♠','Q♥','3♣','10♦','K♠','5♥','J♣','2♦','9♠','A♥','6♣','4♦','8♥','K♣','3♥','J♠','6♦','Q♣','5♠','9♥','2♣','10♠','7♥'];
+const lines=[[0,'Free! Somebody else is the dayous.'],[1,'One card left. Act natural.'],[4,'Nearly out. Trying not to look smug.'],[9,'Going well. Suspiciously well.'],[10,'Ten cards. A perfectly normal amount.'],[13,'It’s not hoarding, it’s a long-term strategy.'],[17,'Overloaded. Can’t pass, can’t pile on, can’t see.'],[22,'These are all going to be useful later.'],[23,'This is the dayous.']];
+let n=10;
+const draw=()=>{
+ const I='#1d1533',worry=n>10,happy=n<5,eye=n>17?30:25,dx=n>10?-6:5;
+ $('face').innerHTML=`<g fill="#fff" stroke="${I}" stroke-width="6"><circle cx="212" cy="120" r="${eye}"/><circle cx="308" cy="120" r="${eye}"/></g><g fill="${I}"><circle cx="${212+dx}" cy="${happy?118:130}" r="${n>17?7:10}"/><circle cx="${308+dx}" cy="${happy?118:130}" r="${n>17?7:10}"/></g><g stroke="${I}" stroke-width="9" stroke-linecap="round">${worry?'<path d="M180 84l44-16M340 84l-44-16"/>':happy?'<path d="M184 76q26-16 50-4M286 72q26-12 50 4"/>':'<path d="M186 80h46M288 80h46"/>'}</g><path d="${happy?'M222 168q38 40 76 0':worry?'M226 186q34-30 68 0':'M234 176h52'}" fill="none" stroke="${I}" stroke-width="7" stroke-linecap="round"/>${worry?`<path d="M392 92q20 30 0 38q-20-8 0-38z" fill="#9fe3ff" stroke="${I}" stroke-width="5"/>`:''}`;
+ const rows=[];for(let k=n;k>0;k-=9)rows.push(Math.min(9,k));
+ let c=0;$('fan').innerHTML=rows.map((m,r)=>{let o='';for(let i=0;i<m;i++){const t=deck[c++%deck.length],a=(i-(m-1)/2)*(m>5?13:11);o+=`<g transform="rotate(${a} 260 520)"><rect x="222" y="${256-r*44}" width="76" height="112" rx="10" fill="#fff" stroke="${I}" stroke-width="4"/><text x="231" y="${282-r*44}" font-family="Onest,sans-serif" font-weight="700" font-size="23" fill="${/[♥♦]/.test(t)?'#d42a2a':I}">${t}</text></g>`}return o}).reverse().join('');
+ $('who').setAttribute('transform',n>17?'translate(0 14)':'');
+ $('say').textContent=lines.find(l=>n<=l[0])[1];$('take').disabled=n>=23;$('play').disabled=n<1};
+$('take').onclick=()=>{n=Math.min(23,n+3);draw()};$('play').onclick=()=>{n=Math.max(0,n-1);draw()};draw();
+}
+</script>
 </body>
 </html>
