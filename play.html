@@ -25,20 +25,43 @@ button.go{background:var(--pom);border-color:var(--pom);color:var(--ink)}:focus-
 .tag{display:inline-block;border-radius:5px;padding:0 7px;font-weight:700;margin:2px;background:#fff;color:#1d1533}.tag.d{background:var(--pom);color:var(--ink)}.tag.o{background:var(--sun);color:#3b2a00}
 #mid{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:center;min-height:190px;border-block:1px solid #ffffff40;padding:12px 0}
 #pile{position:relative;height:112px}#pile .back{position:absolute;width:62px;height:90px;left:4px;top:0}#pile .back+.back{left:8px;top:4px}#pile .card{position:absolute;left:48px;top:14px;transform:rotate(90deg);cursor:default}
-#info{font-size:14.5px;line-height:1.4}#info b{font-size:19px}
+#info i{font-style:normal}#info{font-size:14.5px;line-height:1.4}#info b{font-size:19px}
 #play{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.pair{position:relative;width:86px;height:128px}.pair .card{position:absolute}.pair .card+.card{left:22px;top:30px}
 .card{width:62px;height:90px;padding:4px 6px;border-radius:7px;border:1px solid #0003;background:#fff;color:#1d1533;font:700 21px/1.05 Onest,sans-serif;text-align:left;box-shadow:0 2px 4px #0005;display:block;flex:none}
 #table button.card{background:#fff;color:#1d1533;border-color:#0003;min-height:0;padding:4px 6px}#table .card.r{color:#d42a2a}.card u{display:block;text-decoration:none;font-size:32px;text-align:right;margin-top:8px}.card.t{box-shadow:0 0 0 2px var(--sun),0 2px 4px #0005}
 #table button.card.hit{outline:4px solid var(--sun)}#msg{font-size:19px;font-weight:600;text-align:center;margin:12px auto 8px;max-width:none;min-height:30px}
 #acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:46px}#hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:16px 0 4px;min-height:112px}
 #hand .card{transition:transform .12s}#hand .card.sel{transform:translateY(-12px);outline:3px solid var(--sun)}#hand .card:disabled{opacity:1;filter:brightness(.72)}#me{text-align:center}
-@media(max-width:560px){.top h1{font-size:24px}#seats{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.seat{padding:5px 2px}.fan .back{width:26px;height:38px}.fan{height:40px}.fan i{margin-left:-19px}#mid{grid-template-columns:112px minmax(0,1fr);gap:8px}#play{gap:6px}.pair{width:74px}.card{width:52px;height:78px;font-size:18px}.card u{font-size:27px}.pair .card+.card{left:18px}#pile .card{left:40px}}
+#more{display:none}
+/* phones: the whole game on one screen */
+@media(max-width:600px){
+#table{padding:6px 10px 8px}#table>.in{height:calc(100vh - 14px);height:calc(100dvh - 14px);display:flex;flex-direction:column;gap:5px}
+#table>.in>*{flex:none}
+.top{gap:6px;position:relative}.top h1{font-size:15px;margin-right:auto}.top button,.top select{min-height:40px;padding:0 9px;font-size:14px}#more{display:block}
+.top a{padding:8px 6px}.top .x{display:none}.top.open .x{display:block;flex:1 1 40%}
+#seats{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:3px;margin:0;max-height:34%;overflow-y:auto}
+.seat{padding:3px 2px;border-radius:8px;line-height:1.25}.seat{min-height:46px}.seat b{display:inline;font-size:14px}.seat small{font-size:14px;margin-left:4px;white-space:nowrap}.seat small::before{content:'';display:inline-block;width:9px;height:12px;border-radius:2px;border:1px solid #fff;background:var(--pom);margin-right:3px;vertical-align:-1px}.cw{display:none}.tags{display:block}.seat small .st{display:none}.seat .fan{display:none}.seat .minis{margin:2px 0;gap:1px}.seat .tag{padding:0 4px;margin:1px;font-size:13px}
+#table #mid{display:flex;flex-direction:column;align-items:stretch;gap:5px;flex:1 0 132px;height:0;min-height:0;padding:5px 0}
+#mid>div:first-child{display:flex;align-items:center;gap:10px;flex:none}
+#pile:empty{display:none}#pile{width:56px;height:38px;flex:none}#pile .back{width:26px;height:36px;left:0}#pile .back+.back{left:3px;top:2px}#pile .card{width:26px;height:36px;left:27px;top:1px;padding:1px 3px;font-size:13px;transform:none;border-radius:4px;box-shadow:none}#pile .card u{font-size:14px;margin:0;text-align:left}
+#info{font-size:14px}#info b{font-size:16px;white-space:nowrap}#info br{display:none}#info span{margin-left:8px;white-space:nowrap}
+#play{flex:1 1 0;min-height:0;overflow-y:auto;align-content:safe center;gap:5px 8px}
+.card{width:46px;height:62px;padding:3px 5px;font-size:17px}#table button.card{padding:3px 5px}.card u{font-size:20px;text-align:left;margin-top:1px}
+.pair{width:64px;height:80px}.pair .card+.card{left:17px;top:17px}
+#play.many .pair{width:54px;height:60px}#play.many .card{width:36px;height:46px;font-size:14px;padding:2px 4px}#play.many .card u{font-size:15px}#play.many .pair .card+.card{left:17px;top:13px}
+#msg{font-size:15.5px;line-height:1.25;margin:0;min-height:38px;display:grid;place-items:center}
+#acts{gap:6px;min-height:44px;flex-wrap:nowrap}#acts button{padding:0 12px;font-size:15px;line-height:1.15}
+#hand{display:grid;grid-template-columns:repeat(var(--per),minmax(0,46px));grid-auto-rows:var(--rh);gap:5px 3px;padding:8px 18px calc(62px - var(--rh)) 0;min-height:70px;max-height:214px;overflow-y:auto;justify-content:center}
+#hand .card{position:relative;z-index:0}#hand .card.sel{transform:translateY(-6px)}#me{font-size:14px;line-height:1.3}#me br{display:none}#me button{min-height:30px;padding:0 8px;font-size:13px}#me .cw{display:inline}
+}
+@media(max-width:350px){.top h1{position:absolute;clip-path:inset(50%)}.top{justify-content:flex-end}#me{white-space:nowrap;letter-spacing:-.3px}}
+@media(max-width:600px) and (max-height:600px){#table #mid{flex-basis:112px}.pair{width:54px;height:60px}.pair .card{width:36px;height:46px;font-size:14px;padding:2px 4px}#table .pair button.card{padding:2px 4px}.pair .card u{font-size:15px}.pair .card+.card{left:17px;top:13px}#msg{font-size:14.5px;min-height:36px}}
 </style>
 <section id="table" class="band"><div class="in">
-<div class="top"><h1>Play Dayous</h1><a href="index.html">Read the rules</a>
-<select id="mode" aria-label="Mode"><option value="play">Play against bots</option><option value="watch">Watch bots play</option></select>
-<select id="speed" aria-label="Bot speed"><option value="1400">Slow</option><option value="750" selected>Normal</option><option value="120">Fast</option></select>
-<button id="pause">Pause</button><button id="undo">Undo</button><button id="show" aria-pressed="false">Show hands</button><button id="new" class="go">New game</button></div>
+<div class="top" id="top"><h1>Play Dayous</h1><a href="index.html" class="x">Read the rules</a>
+<select id="mode" class="x" aria-label="Mode"><option value="play">Play against bots</option><option value="watch">Watch bots play</option></select>
+<select id="speed" class="x" aria-label="Bot speed"><option value="1400">Slow</option><option value="750" selected>Normal</option><option value="120">Fast</option></select>
+<button id="pause" class="x">Pause</button><button id="undo">Undo</button><button id="show" class="x" aria-pressed="false">Show hands</button><button id="new" class="go">New game</button><button id="more" aria-expanded="false" aria-controls="top">Menu</button></div>
 <div id="seats"></div>
 <div id="mid"><div><div id="pile"></div><div id="info"></div></div><div id="play"></div></div>
 <p id="msg" aria-live="polite"></p><div id="acts"></div><div id="hand"></div><div id="me"></div>
@@ -59,7 +82,7 @@ button.go{background:var(--pom);border-color:var(--pom);color:var(--ink)}:focus-
 <label>Refill in the second half<select id="second"><option value="0">Same as before<option value="1">Smaller (4, or 6 with 2+ decks)</select></label></div>
 <p class="note">Overloaded players can't pass attacks or join someone else's attack. They can still attack on their own turn, add to that attack, defend and use jokers. The limit has no effect with two players.</p>
 <p class="note" style="margin-top:10px">With the midterm review, you score 1 point for each card above your starting hand size when the draw pile reaches halfway, and the dayous scores 10. The lowest total over several games wins.</p>
-<div class="pre"><button data-p="AH">One active, rest hoard</button><button data-p="HA">One hoarder, rest active</button><button data-p="AA">Everyone active</button><button data-p="HH">Everyone hoards</button><button data-p="PA">One Pramod, rest active</button><button data-p="AMHT">Mixed table</button></div>
+<div class="pre"><button data-p="MM">Everyone balanced</button><button data-p="AH">One active, rest hoard</button><button data-p="HA">One hoarder, rest active</button><button data-p="AA">Everyone active</button><button data-p="HH">Everyone hoards</button><button data-p="PA">One Pramod, rest active</button><button data-p="AMHT">Mixed table</button></div>
 <div id="styles" class="f"></div>
 <p class="note"><b>Active</b> defends whenever possible and joins attacks. <b>Balanced</b> saves high trumps unless the round is big. <b>Hoarder</b> takes cards rather than spend trumps or anything from queen up. <b>Always takes</b> never defends before the endgame. <b>Pramod</b> plays like Active, but each round peeks at 1 to 3 random cards held by the player on one side, and plays around them. Every bot plays to get rid of cards once the draw pile is empty.</p>
 <p class="note" style="margin-top:10px">Choose Pramod for seat 1 and you get to peek too. Player and rule changes reach the table when you start a new game.</p>
@@ -177,12 +200,12 @@ function auto(c){const S=newGame(c);while(!S.done)apply(S,bot(S,S.styles[S.actor
 </script>
 <script>
 {const $=i=>document.getElementById(i),NM=['You','Ana','Boris','Cyrus','Dara','Elif','Farah','Goran'],ST={A:'Active',M:'Balanced',H:'Hoarder',T:'Always takes',P:'Pramod'},reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let S,G={},styles=['A','H','H','H','H','H','H','H'],sel=[],hist=[],timer=0,paused=false,show=false,flash='';
+let S,G={},styles=Array(8).fill('M'),sel=[],hist=[],timer=0,paused=false,show=false,flash='';
 $('n').innerHTML=[2,3,4,5,6,7,8].map(i=>`<option${i===4?' selected':''}>${i}`).join('');
 $('decks').innerHTML=[1,2,3].map(i=>`<option${i===2?' selected':''}>${i}`).join('');
 const ids=['n','decks','jokers','limit','second','mode','speed','change','burn','score'];
 const cfg=()=>({n:+$('n').value,decks:+$('decks').value,jokers:+$('jokers').value,limit:+$('limit').value,second:+$('second').value,change:+$('change').value,burn:+$('burn').value,score:+$('score').value,styles:styles.slice(0,+$('n').value)});
-const save=()=>{try{localStorage.setItem('dayous-play',JSON.stringify({f:ids.map(i=>$(i).value),styles}))}catch{}};
+const save=()=>{try{localStorage.setItem('dayous-play2',JSON.stringify({f:ids.map(i=>$(i).value),styles}))}catch{}};
 const human=()=>G.mode==='play';
 const nm=i=>i===0&&!human()?'Seat 1':NM[i];
 const face=(c,x='',tag='span',at='')=>{const j=rk(c)===JK,r=su(c)===1||su(c)===2;return `<${tag} class="card ${r?'r':''} ${!j&&S&&su(c)===S.trump?'t':''} ${x}" ${at}>${j?'Jkr<u>★</u>':name(c).slice(0,-1)+`<u>${name(c).slice(-1)}</u>`}</${tag}>`};
@@ -198,11 +221,13 @@ const targets=()=>sel.length===1&&S.phase==='respond'?S.att.map((a,i)=>legal(S,{
 function usable(c){if(S.phase==='attack')return S.burn&&onlyJk(S,0)?false:S.h[0].every(x=>rk(x)===JK)||rk(c)!==JK;if(S.phase==='join')return joinable(S,0).includes(c);return passable(S).includes(c)||open(S).some(a=>canBeat(S,c,a.c))||(rk(c)===JK&&canJoker(S))}
 function draw(){const my=human()&&S.actor===0&&!S.done,end=!S.deck.length;
  const tags=i=>(!S.done&&i===S.opener?'<span class="tag">Attacker</span>':'')+(!S.done&&i===S.def?'<span class="tag d">Defender</span>':'')+(over(S,i)?'<span class="tag o">Overloaded</span>':'');
- const count=i=>S.h[i].length?`${S.h[i].length} card${S.h[i].length>1?'s':''}`:end?'Out':'0 cards';
+ const count=i=>S.h[i].length?`${S.h[i].length}<span class="cw"> card${S.h[i].length>1?'s':''}</span>`:end?'Out':'0<span class="cw"> cards</span>';
  const sort=h=>[...h].sort((a,b)=>(val(S,a)>19)-(val(S,b)>19)||su(a)-su(b)||rk(a)-rk(b));
- $('seats').innerHTML=S.h.map((h,i)=>i?`<div class="seat ${!S.done&&S.actor===i?'act':''} ${!h.length&&end?'out':''}"><b>${nm(i)}</b><small>${ST[S.styles[i]]}, ${count(i)}${S.score?`, ${pts(S,i)} pts`:''}</small>${human()&&!S.done&&seen(S,0,i).length?`<div class="minis" aria-label="Cards you peeked at">${seen(S,0,i).map(c=>`<span class="${su(c)===1||su(c)===2?'r':''}">${rk(c)===JK?'Jkr':name(c)}</span>`).join('')}</div><span class="tag o">You peeked</span>`:''}${show||S.done?`<div class="minis">${sort(h).map(c=>`<span class="${su(c)===1||su(c)===2?'r':''}">${rk(c)===JK?'Jkr':name(c)}</span>`).join('')}</div>`:`<div class="fan">${'<i class="back"></i>'.repeat(Math.min(h.length,8))}</div>`}${tags(i)}</div>`:'').join('');
+ $('seats').innerHTML=S.h.map((h,i)=>i?`<div class="seat ${!S.done&&S.actor===i?'act':''} ${!h.length&&end?'out':''}"><b>${nm(i)}</b><small><span class="st">${ST[S.styles[i]]}, </span>${count(i)}${S.score?`, ${pts(S,i)} pts`:''}</small>${human()&&!S.done&&seen(S,0,i).length?`<div class="minis" aria-label="Cards you peeked at">${seen(S,0,i).map(c=>`<span class="${su(c)===1||su(c)===2?'r':''}">${rk(c)===JK?'Jkr':name(c)}</span>`).join('')}</div><span class="tag o">You peeked</span>`:''}${show||S.done?`<div class="minis">${sort(h).map(c=>`<span class="${su(c)===1||su(c)===2?'r':''}">${rk(c)===JK?'Jkr':name(c)}</span>`).join('')}</div>`:`<div class="fan">${'<i class="back"></i>'.repeat(Math.min(h.length,8))}</div>`}<span class="tags">${tags(i)}</span></div>`:'').join('');
  $('pile').innerHTML=(S.flip!==null&&S.deck.length>=S.half?face(S.flip):'')+(S.deck.length?'<i class="back"></i>'+(S.deck.length>1?'<i class="back"></i>':''):'');
- $('info').innerHTML=`<b>${'♠♥♦♣'[S.trump]} ${['Spades','Hearts','Diamonds','Clubs'][S.trump]}</b><br>${S.deck.length?S.deck.length+' to draw':'Endgame'}, ${S.disc} out<br>${S.dir>0?'Play runs →':'← Play runs'}`;
+ $('info').innerHTML=`<b>${'♠♥♦♣'[S.trump]} ${['Spades','Hearts','Diamonds','Clubs'][S.trump]}</b><br><span>${S.deck.length?S.deck.length+' to draw':'Endgame'}, ${S.disc} out</span><br><span>${S.dir>0?'<i class="cw">Play runs</i> →':'← <i class="cw">Play runs</i>'}</span>`;
+ $('seats').style.setProperty('--cols',S.n<6?S.n-1:Math.ceil((S.n-1)/2));$('play').className=S.att.length>7?'many':'';
+ {const k=S.h[0].length,rows=k<8?1:k<19?2:3;$('hand').style.setProperty('--rh',rows>2?'44px':'62px');$('hand').style.setProperty('--per',Math.max(1,Math.ceil(k/rows)))}
  const tg=my?targets():[];
  $('play').innerHTML=S.att.map((a,i)=>`<div class="pair">${tg.includes(i)?face(a.c,'hit','button',`data-i="${i}" aria-label="Beat ${word(a.c)}"`):face(a.c)}${a.d!==null?face(a.d):''}</div>`).join('');
  let msg=flash,A='';const B=(t,l,on,go)=>`<button data-t="${t}" ${on?'':'disabled'} class="${go?'go':''}">${l}</button>`;
@@ -228,14 +253,16 @@ $('me').onclick=e=>{if(e.target.id!=='reset')return;S.sess=S.h.map((_,i)=>-((S.m
 $('undo').onclick=()=>{if(!hist.length)return;clearTimeout(timer);S=JSON.parse(hist.pop());sel=[];flash='';draw();tick()};
 $('pause').onclick=()=>{paused=!paused;draw();tick()};
 $('show').onclick=()=>{show=!show;$('show').setAttribute('aria-pressed',show);$('show').textContent=show?'Hide hands':'Show hands';draw()};
-$('new').onclick=fresh_;$('mode').onchange=()=>{save();fresh_()};$('speed').onchange=()=>{save();tick()};
+$('new').onclick=()=>{menu(false);fresh_()};
+const menu=o=>{$('top').classList.toggle('open',o);$('more').setAttribute('aria-expanded',o);$('more').textContent=o?'Close':'Menu'};$('more').onclick=()=>menu(!$('top').classList.contains('open'));
+$('mode').onchange=()=>{save();fresh_()};$('speed').onchange=()=>{save();tick()};
 function seats(){const n=+$('n').value;if(n===8&&$('decks').value==='1')$('decks').value='2';$('decks').options[0].disabled=n===8;
  $('styles').innerHTML=styles.slice(0,n).map((s,i)=>`<label>${i?NM[i]:'Seat 1 (you, or a bot when watching)'}<select id="s${i}" data-s="${i}">${Object.keys(ST).map(k=>`<option value="${k}"${k===s?' selected':''}>${ST[k]}`).join('')}</select></label>`).join('')}
 const stale=save;
 $('styles').onchange=e=>{styles[+e.target.dataset.s]=e.target.value;stale()};
 for(const i of['n','decks','jokers','limit','second','change','burn','score'])$(i).onchange=()=>{seats();stale()};
 document.querySelector('.pre').onclick=e=>{const p=e.target.dataset?.p;if(!p)return;styles=NM.map((_,i)=>p.length>2?p[i%4]:p[i?1:0]);seats();stale()};
-function boot(d){try{const o=JSON.parse(localStorage.getItem('dayous-play'));if(o){ids.forEach((i,k)=>{const v=o.f[k];if([...$(i).options].some(x=>x.value===v))$(i).value=v});if(o.styles?.length===8&&o.styles.every(s=>ST[s]))styles=o.styles}}catch{}
+function boot(d){try{const o=JSON.parse(localStorage.getItem('dayous-play2'));if(o){ids.forEach((i,k)=>{const v=o.f[k];if([...$(i).options].some(x=>x.value===v))$(i).value=v});if(o.styles?.length===8&&o.styles.every(s=>ST[s]))styles=o.styles}}catch{}
  seats();if(d?.S){S=d.S;G=d.G;hist=d.hist||[];paused=!!d.paused;draw();tick()}else fresh_()}
 boot();
 }
