@@ -82,9 +82,9 @@ button.go{background:var(--pom);border-color:var(--pom);color:var(--ink)}:focus-
 <label>Refill in the second half<select id="second"><option value="0">Same as before<option value="1">Smaller (4, or 6 with 2+ decks)</select></label></div>
 <p class="note">Overloaded players can't pass attacks or join someone else's attack. Their own attacks work as usual, and when attacked they can defend, use a joker or take the cards. The limit has no effect with two players.</p>
 <p class="note" style="margin-top:10px">With the midterm review, you score 1 point for each card above your starting hand size when the draw pile reaches halfway, and the dayous scores 10. The lowest total over several games wins.</p>
-<div class="pre"><button data-p="MM">Everyone balanced</button><button data-p="AH">One active, rest hoard</button><button data-p="HA">One hoarder, rest active</button><button data-p="AA">Everyone active</button><button data-p="HH">Everyone hoards</button><button data-p="PA">One Pramod, rest active</button><button data-p="AMHT">Mixed table</button></div>
+<div class="pre"><button data-p="MM">Everyone balanced</button><button data-p="AH">One active, rest hoard</button><button data-p="HA">One hoarder, rest active</button><button data-p="AA">Everyone active</button><button data-p="HH">Everyone hoards</button><button data-p="PA">One Pramod, rest active</button><button data-p="+L">Balanced, plus Lisan al-Gaib</button><button data-p="AMHT">Mixed table</button></div>
 <div id="styles" class="f"></div>
-<p class="note"><b>Active</b> defends whenever possible and joins attacks. <b>Balanced</b> saves high trumps unless the round is big. <b>Hoarder</b> takes cards rather than spend trumps or anything from queen up. <b>Always takes</b> never defends before the endgame. <b>Pramod</b> plays like Active, but each round peeks at 1 to 3 random cards held by the player on one side, and plays around them. Every bot plays to get rid of cards once the draw pile is empty.</p>
+<p class="note"><b>Active</b> defends whenever possible and joins attacks. <b>Balanced</b> saves high trumps unless the round is big. <b>Hoarder</b> takes cards rather than spend trumps or anything from queen up. <b>Always takes</b> never defends before the endgame. <b>Pramod</b> plays like Active, but each round peeks at 1 to 3 random cards held by the player on one side, and plays around them. <b>Lisan al-Gaib</b> sees possible futures: before each move it deals the cards it can't see at random, plays the game out many times, and picks the move that leaves it as the dayous least often. It remembers every card that was discarded or picked up, but never looks at anyone's hand. Every other bot plays to get rid of cards once the draw pile is empty.</p>
 <p class="note" style="margin-top:10px">Choose Pramod for seat 1 and you get to peek too. Player and rule changes reach the table when you start a new game.</p>
 </div></section>
 <style>
@@ -96,7 +96,7 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 <li>You may take cards even if you could beat them.</li><li>Other players join in turn, starting with the attacker, once every attack on the table has been beaten. Nobody can add cards after a take.</li>
 <li>A joker can only return an attack if the original attacker holds at least as many cards as are on the table.</li><li>A joker can beat any card only in the endgame, and only when the defender faces exactly as many attack cards as they held when they were attacked.</li>
 <li>If you choose the old joker rule, a joker-only attack must use all of your jokers. If it is answered with a joker, all those jokers are discarded, and the player who answered attacks next.</li><li>With “Discard one per turn”, a player holding only jokers can still be attacked, and can use the jokers to defend as usual.</li><li>After a take, the next attacker is the player after the defender.</li><li>Refills start with the attacker and end with the defender.</li><li>The second trump suit is random, and could be the same suit again.</li></ul></details>
-<p class="note">The bots follow simple habits and don’t count cards.</p></div></section>
+<p class="note">Apart from Lisan al-Gaib, the bots follow simple habits and don’t count cards.</p></div></section>
 <script id="engine">
 const JK=99,rk=c=>{const x=c%54;return x>51?JK:2+(x>>2)},su=c=>{const x=c%54;return x>51?-1:x&3};
 const rnd=S=>{let t=S.seed=(S.seed+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
@@ -107,7 +107,7 @@ const say=(S,t)=>{if(S.log)S.log.push(t)};
 const over=(S,i)=>S.limit>0&&S.h[i].length>S.limit;
 function newGame(c){
  const S={n:c.n,seed:c.seed|0,styles:c.styles,h:[],deck:[],dir:1,disc:0,round:0,loser:null,done:false,deckEnd:null,chg:false,log:c.log?[]:null,names:c.names};
- const H=c.decks>1?10:7;S.H=H;S.fill=H;S.burn=!!c.burn;S.score=!!c.score;S.sess=c.sess||null;S.games=c.games||0;S.mid=null;S.limit=c.limit&&c.n>2?Math.floor(H*c.limit):0;S.keep=c.change===0;S.second=c.second?(c.decks>1?6:4):0;
+ const H=c.decks>1?10:7;S.H=H;S.fill=H;S.burn=!!c.burn;S.score=!!c.score;S.sess=c.sess||null;S.games=c.games||0;S.mid=null;S.limit=c.limit&&c.n>2?Math.floor(H*c.limit):0;S.keep=c.change===0;S.decks=c.decks;S.jokers=c.jokers;if(c.styles.includes('L')){S.gone=[];S.known=Array.from({length:c.n},()=>[])}S.second=c.second?(c.decks>1?6:4):0;
  const D=S.deck;for(let d=0;d<c.decks;d++)for(let i=0;i<52+c.jokers;i++)D.push(d*54+i);
  for(let i=D.length-1;i>0;i--){const j=Math.floor(rnd(S)*(i+1));[D[i],D[j]]=[D[j],D[i]]}
  for(let p=0;p<c.n;p++)S.h.push(D.splice(-H));
@@ -135,7 +135,8 @@ const passable=S=>{if(!fresh(S)||S.jk||over(S,S.def))return[];const t=nxt(S,S.de
 const canJoker=S=>fresh(S)&&S.h[S.def].some(c=>rk(c)===JK)&&(S.jk||S.h[S.opener].length>=S.att.length);
 const wild=S=>!S.deck.length&&!S.jk&&S.att.length===S.size;
 const canBeat=(S,c,a)=>!S.jk&&(rk(c)===JK?wild(S):beats(S,c,a));
-const drop=(S,p,cs)=>{for(const c of cs){const i=S.h[p].indexOf(c);if(i<0)throw Error('card not in hand');S.h[p].splice(i,1)}};
+const drop=(S,p,cs)=>{for(const c of cs){const i=S.h[p].indexOf(c);if(i<0)throw Error('card not in hand');S.h[p].splice(i,1);if(S.known){const k=S.known[p].indexOf(c);if(k>=0)S.known[p].splice(k,1)}}};
+const bin=(S,cs)=>{if(S.gone)S.gone.push(...cs)};
 function legal(S,m){const p=S.actor,H=S.h[p],cs=m.cards||[];
  if(S.done||!cs.every(c=>H.includes(c)))return false;
  if(S.phase==='attack'&&S.burn&&onlyJk(S,p))return m.t==='burn';
@@ -149,6 +150,7 @@ function ask(S){while(S.q.length&&!joinable(S,S.q[0]).length)S.q.shift();if(S.q.
 function poll(S){S.q=[];for(let k=0;k<S.n;k++){const i=(S.opener+S.dir*k+S.n*k)%S.n;if(i!==S.def&&S.h[i].length)S.q.push(i)}ask(S)}
 function finish(S,won){const d=S.def,cs=S.att.flatMap(x=>x.d===null?[x.c]:[x.c,x.d]),nm=S.names;let a;
  S.last={won,count:cs.length,who:d};
+ if(S.known){if(won)bin(S,cs);else S.known[d].push(...cs)}
  if(won){S.disc+=cs.length;if(S.log)say(S,nm[d]+' beat everything: '+cs.length+' cards discarded ('+journal(cs.length)+')')}
  else{S.h[d].push(...cs);if(S.log)say(S,nm[d]+' took '+cs.length+' card'+(cs.length>1?'s':''))}
  S.att=[];const had=S.deck.length;
@@ -164,10 +166,10 @@ function wrap(S,a){const liv=[];S.h.forEach((x,i)=>{if(x.length)liv.push(i)});
 function apply(S,m){const p=S.actor,cs=m.cards||[],N=S.names,lab=S.log?cs.map(name).join(' '):'';
  if(!legal(S,m))throw Error('illegal '+JSON.stringify(m));
  if(m.t==='attack'){drop(S,p,cs);S.jk=rk(cs[0])===JK;for(const c of cs)S.att.push({c,by:p,d:null});S.phase='respond';S.actor=S.def;if(S.log)say(S,N[p]+' attacked '+N[S.def]+' with '+lab)}
- else if(m.t==='burn'){drop(S,p,[S.h[p][0]]);S.disc++;if(S.log)say(S,N[p]+' discarded a joker instead of attacking');while(S.deck.length&&S.h[p].length<S.fill)S.h[p].push(S.deck.pop());if(!S.deck.length&&!S.deckEnd)S.deckEnd=S.h.map(x=>x.length);wrap(S,nxt(S,p))}
+ else if(m.t==='burn'){const j=S.h[p][0];drop(S,p,[j]);bin(S,[j]);S.disc++;if(S.log)say(S,N[p]+' discarded a joker instead of attacking');while(S.deck.length&&S.h[p].length<S.fill)S.h[p].push(S.deck.pop());if(!S.deck.length&&!S.deckEnd)S.deckEnd=S.h.map(x=>x.length);wrap(S,nxt(S,p))}
  else if(m.t==='pass'){drop(S,p,cs);for(const c of cs)S.att.push({c,by:p,d:null});S.def=nxt(S,p);S.size=S.h[S.def].length;S.actor=S.def;if(S.log)say(S,N[p]+' passed to '+N[S.def]+' with '+lab)}
- else if(m.t==='joker'){drop(S,p,[S.h[p].find(c=>rk(c)===JK)]);S.disc++;S.dir=-S.dir;
-  if(S.jk){S.disc+=S.att.length;S.att=[];if(S.log)say(S,N[p]+' answered with a joker');for(let i=0;i<S.n;i++)while(S.deck.length&&S.h[i].length<S.fill)S.h[i].push(S.deck.pop());wrap(S,p)}
+ else if(m.t==='joker'){const j=S.h[p].find(c=>rk(c)===JK);drop(S,p,[j]);bin(S,[j]);S.disc++;S.dir=-S.dir;
+  if(S.jk){S.disc+=S.att.length;bin(S,S.att.map(x=>x.c));S.att=[];if(S.log)say(S,N[p]+' answered with a joker');for(let i=0;i<S.n;i++)while(S.deck.length&&S.h[i].length<S.fill)S.h[i].push(S.deck.pop());wrap(S,p)}
   else{const o=S.opener;S.opener=p;S.def=o;S.size=S.h[o].length;S.actor=o;if(S.log)say(S,N[p]+' used a joker to return the attack to '+N[o])}}
  else if(m.t==='beat'){drop(S,p,cs);S.att[m.i].d=cs[0];S.hit=true;if(S.log)say(S,N[p]+' beat '+name(S.att[m.i].c)+' with '+lab);if(!open(S).length)poll(S)}
  else if(m.t==='take')finish(S,false);
@@ -196,10 +198,40 @@ function bot(S,st){const p=S.actor,H=S.h[p],end=!S.deck.length,hoard=!end&&(st==
   if(!hoard&&canJoker(S)&&(!pl||S.jk))return{t:'joker'};return{t:'take'}}
  const sp=st==='P'?seen(S,p,S.def):[],top=end?14:st==='A'||st==='P'?10:st==='M'?8:0,j=joinable(S,p).filter(c=>su(c)!==S.trump&&(rk(c)<=top||(sp.length>0&&rk(c)<=12&&!sp.some(x=>beats(S,x,c))))).sort(by);
  return j.length?{t:'join',cards:[j[0]]}:{t:'done'}}
-function auto(c){const S=newGame(c);while(!S.done)apply(S,bot(S,S.styles[S.actor]));return S}
+// Lisan al-Gaib: deals the cards it can't see at random, plays each option out many times, and keeps the option that loses least.
+// It reads only its own hand, the table and public events. Other hands and the draw pile are used for their sizes alone.
+function unseen(S,me){const seen=new Set(S.gone);for(const c of S.h[me])seen.add(c);for(const x of S.att){seen.add(x.c);if(x.d!==null)seen.add(x.d)}
+ S.known.forEach((k,i)=>{if(i!==me)for(const c of k)seen.add(c)});if(S.flip!==null&&S.deck.length>=S.half)seen.add(S.flip);
+ const u=[];for(let d=0;d<S.decks;d++)for(let i=0;i<52+S.jokers;i++)if(!seen.has(d*54+i))u.push(d*54+i);return u}
+function imagine(S,me,pool,R){const u=pool.slice();for(let i=u.length-1;i>0;i--){const j=Math.floor(rnd(R)*(i+1)),t=u[i];u[i]=u[j];u[j]=t}
+ const h=S.h.map((x,i)=>{if(i===me)return x;const k=S.known[i].slice();while(k.length<x.length)k.push(u.pop());return k});
+ if(S.flip!==null&&S.deck.length>=S.half)u.splice(S.half-1,0,S.flip);return{h,deck:u,seed:Math.floor(rnd(R)*4294967296)|0}}
+const dream=(S,w)=>({n:S.n,seed:w.seed,styles:S.calm??=Array(S.n).fill('M'),h:w.h.map(x=>x.slice()),deck:w.deck.slice(),dir:S.dir,disc:0,round:400,loser:null,done:false,deckEnd:S.deckEnd,chg:S.chg,log:null,H:S.H,fill:S.fill,burn:S.burn,mid:S.mid,limit:S.limit,keep:S.keep,second:S.second,half:S.half,flip:S.flip,trump:S.trump,
+ opener:S.opener,def:S.def,size:S.size,att:S.att.map(x=>({c:x.c,by:x.by,d:x.d})),q:S.q.slice(),hit:S.hit,jk:S.jk,phase:S.phase,actor:S.actor});
+function options(S,first){const p=S.actor,out=[],ids=new Set,by=(a,b)=>val(S,a)-val(S,b),H=[...S.h[p]].sort(by),
+ add=m=>{const k=m.t+(m.i??'')+(m.cards?m.cards.map(c=>c%54).sort().join():'');if(!ids.has(k)&&legal(S,m)){ids.add(k);out.push(m)}},
+ sets=(cs,t,cap)=>{for(const r of new Set(cs.map(rk))){const g=cs.filter(c=>rk(c)===r).slice(0,cap),l=g.filter(c=>su(c)!==S.trump);add({t,cards:g.slice(0,1)});if(l.length>1)add({t,cards:l});if(g.length>1)add({t,cards:g})}};
+ add(first);
+ if(S.phase==='attack')sets(H.filter(c=>rk(c)!==JK),'attack',S.size);
+ else if(S.phase==='join'){add({t:'done'});sets(joinable(S,p).sort(by),'join',S.size-S.att.length)}
+ else{add({t:'take'});add({t:'joker'});const o=passable(S).sort(by);if(o.length)sets(o,'pass',S.h[nxt(S,p)].length-S.att.length);
+  const x=open(S).sort((a,b)=>val(S,b.c)-val(S,a.c))[0],i=S.att.indexOf(x);if(plan(S))for(const c of H.filter(c=>canBeat(S,c,x.c)).slice(0,6))add({t:'beat',i,cards:[c]})}
+ return out}
+function think(S,o={}){const me=S.actor,first=bot(S,'M'),C=options(S,first);if(C.length<2||!S.known)return first;
+ const R={seed:Math.floor(rnd(S)*4294967296)|0},pool=unseen(S,me),max=o.n||60,t0=o.ms?performance.now():0,z=o.z??1;
+ let live=C.map((m,i)=>({m,i,s:0,q:0})),k=0;
+ while(k<max&&live.length>1){const w=imagine(S,me,pool,R);let b=0;
+  for(const c of live){const T=dream(S,w);apply(T,c.m);while(!T.done)apply(T,bot(T,'M'));const v=T.stall?1/S.n:T.loser===me?1:0;if(c.i===0)b=v;const d=v-b;c.s+=d;c.q+=d*d}
+  k++;
+  if(k%20===0)live=live.filter(c=>c.i===0||c.s/k<=1.2*Math.sqrt(Math.max(c.q/k-(c.s/k)**2,.02)/k));
+  if(o.ms&&performance.now()-t0>o.ms)break}
+ let best=live[0],lo=0;for(const c of live)if(c.i){const a=c.s/k,e=Math.sqrt(Math.max(c.q/k-a*a,.02)/k);if(a+z*e<0&&a<lo){lo=a;best=c}}
+ if(o.info)o.info({k,opts:C.length,changed:best.i>0});return best.m}
+const move=(S,o)=>S.styles[S.actor]==='L'?think(S,o):bot(S,S.styles[S.actor]);
+function auto(c){const S=newGame(c);while(!S.done)apply(S,move(S,c.think));return S}
 </script>
 <script>
-{const $=i=>document.getElementById(i),NM=['You','Ana','Boris','Cyrus','Dara','Elif','Farah','Goran'],ST={A:'Active',M:'Balanced',H:'Hoarder',T:'Always takes',P:'Pramod'},reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+{const $=i=>document.getElementById(i),NM=['You','Ana','Boris','Cyrus','Dara','Elif','Farah','Goran'],ST={A:'Active',M:'Balanced',H:'Hoarder',T:'Always takes',P:'Pramod',L:'Lisan al-Gaib'},reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let S,G={},styles=Array(8).fill('M'),sel=[],hist=[],timer=0,paused=false,show=false,flash='';
 $('n').innerHTML=[2,3,4,5,6,7,8].map(i=>`<option${i===4?' selected':''}>${i}`).join('');
 $('decks').innerHTML=[1,2,3].map(i=>`<option${i===2?' selected':''}>${i}`).join('');
@@ -213,7 +245,7 @@ const word=c=>rk(c)===JK?'Joker':`${{11:'Jack',12:'Queen',13:'King',14:'Ace'}[rk
 function fresh_(){clearTimeout(timer);const o=S,om=G.mode;G={mode:$('mode').value};const c=cfg(),go=c.score&&o?.score&&o.n===c.n&&om===G.mode;S=newGame({...c,sess:go?o.h.map((_,i)=>o.done?pts(o,i):o.sess?.[i]||0):null,games:go?o.games+(o.done?1:0):0,seed:Math.random()*2**31,log:true,names:NM.slice(0,c.n).map((_,i)=>nm(i))});sel=[];hist=[];paused=false;flash='';draw();tick()}
 function tick(){clearTimeout(timer);if(S.done||paused)return;
  if(S.actor===0&&human())return;
- timer=setTimeout(()=>{step(bot(S,S.styles[S.actor]))},+$('speed').value)}
+ timer=setTimeout(()=>{step(move(S,{n:120,ms:350,z:2}))},+$('speed').value)}
 function step(m){const r=S.round;S.last=null;apply(S,m);if(S.last)flash=S.last.won?`${nm(S.last.who)} moved the field forward: ${S.last.count} cards, ${journal(S.last.count)}.`:`${nm(S.last.who)} took ${S.last.count} card${S.last.count>1?'s':''}.`;else if(S.round===r&&S.phase!=='attack')flash='';sel=[];draw();tick()}
 function mine(m){if(!legal(S,m))return;hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();step(m)}
 const moveFor=()=>{if(S.phase==='attack')return{t:'attack',cards:sel};if(S.phase==='join')return{t:'join',cards:sel};return null};
@@ -261,7 +293,7 @@ function seats(){const n=+$('n').value;if(n===8&&$('decks').value==='1')$('decks
 const stale=save;
 $('styles').onchange=e=>{styles[+e.target.dataset.s]=e.target.value;stale()};
 for(const i of['n','decks','jokers','limit','second','change','burn','score'])$(i).onchange=()=>{seats();stale()};
-document.querySelector('.pre').onclick=e=>{const p=e.target.dataset?.p;if(!p)return;styles=NM.map((_,i)=>p.length>2?p[i%4]:p[i?1:0]);seats();stale()};
+document.querySelector('.pre').onclick=e=>{const p=e.target.dataset?.p;if(!p)return;styles=NM.map((_,i)=>p==='+L'?(i===1?'L':'M'):p.length>2?p[i%4]:p[i?1:0]);seats();stale()};
 function boot(d){try{const o=JSON.parse(localStorage.getItem('dayous-play2'));if(o){ids.forEach((i,k)=>{const v=o.f[k];if([...$(i).options].some(x=>x.value===v))$(i).value=v});if(o.styles?.length===8&&o.styles.every(s=>ST[s]))styles=o.styles}}catch{}
  seats();if(d?.S){S=d.S;G=d.G;hist=d.hist||[];paused=!!d.paused;draw();tick()}else fresh_()}
 boot();
